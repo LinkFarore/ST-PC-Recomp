@@ -1,0 +1,185 @@
+Spirit Tracks - native PC build (work in progress)
+==================================================
+
+Start: double-click st-native.exe. The first time, it looks for your Spirit
+Tracks (USA) .nds file and bios7.bin / bios9.bin next to it and in the folder
+above it (and a BIOS folder in either); if it can't find them it asks you to pick
+them, once. Both revisions of the game work: st-native.exe is built for Rev 0
+and st-native-rev1.exe for Rev 1, and either one starts the other by itself when
+it is given the other revision's file (keep shortcuts on st-native.exe). It
+remembers the files in settings.ini and keeps your save in SpiritTracks.sav, both
+next to the program.
+
+Settings: press Esc (keyboard), or the Guide / PS button, or Back + Start held
+together (controller), or click the Settings button on the file screen. The game
+pauses. The pages:
+  Display   layout, widescreen, fullscreen, 3D resolution, who draws the 3D,
+            texture filter, frame rate, scaling, corner map and its size, texture
+            packs, frame counter, two-screen scenes (fights and cutscenes the
+            DS shows across both screens: one view by default), V-sync
+  Sound     volume, music, sound effects, mute, mute in the background, your
+            microphone
+  Controls  button prompts, stick dead zone, keyboard keys, controller buttons,
+            rumble (off until you turn it on: the controller shakes when Link or
+            the train is hurt)
+  Gameplay  text speed (Normal / Fast / Faster), Phantom Zelda (Free move /
+            Default move, see below)
+  Game      save states, save profiles, importing a save, quit
+Changes apply at once and are saved in settings.ini. Enhancements (faster text,
+texture filters, a higher frame rate) are all off until you turn them on.
+
+This build contains code translated from your own copy of the game.
+It is for your personal use only - don't share it.
+
+Playing without a pointer
+-------------------------
+Everything the DS does with the stylus has a button, apart from the few things
+listed at the end. The mouse still works everywhere as the stylus.
+
+Walking: the stick (or the arrow keys). Push a little to walk, all the way to run.
+
+The action button acts on what the prompt above it names: "Speak" over people,
+"Read" over signs, "Stamp" over stamp stations, "Check" over the mailbox, "Lift"
+over rocks, pots and cuccos, "Open" over chests, "Throw" over Link while he
+carries something. It picks the thing in the direction you are steering (or
+facing); Link walks to it and acts. With nothing in reach it taps just in front of
+Link (a targeted attack on an enemy there). It also moves dialogue on.
+
+Sword: slash and spin attack each have a button. Roll: the roll button, with the
+stick pointed the way to roll.
+
+Items (E on the keyboard, RB on a controller): tap the button to use the item
+straight ahead. Hold it to aim: a reticle appears; move it with the stick and let
+go to use the item there. The boomerang and the Sand Wand follow the path you
+steer while the button is held; the whirlwind blows on its own.
+
+The Menu button opens the menu bar along the bottom (and closes it again). Pick
+an item with the stick / D-pad and the action button.
+
+The map: the Map button beside the corner map (Z on the keyboard), or M / R3 held
+to see it large for a moment; a quick press of M / R3 hides or shows the corner
+map. In the map view roll (B) goes back.
+
+Notes on the map (the menu bar's Map): a pen appears in the map view. Move it with
+the stick; hold the action button to draw. Slash swaps pen and eraser. Spin attack
+marks the start of a straight line, move the pen, then spin attack again draws it
+(roll cancels the line). Roll goes back to the field. The same pen is for any
+drawing the game asks for on the map.
+
+Push blocks: stand by a block until the prompt says "Grab" and press the action
+button. Link takes hold of it; tilt the stick toward a side to push or pull it one
+square (keep it held to go on). Action, slash or roll lets go.
+
+Pause (Start / Enter): Continue and Save and Quit get the gold ring too.
+
+In menus, on the file screens and for answers in conversations a gold ring shows
+what is selected: move it with the D-pad or stick, press the action button to
+choose, roll / B to go back (on answers: the last answer).
+
+Name entry: type on the keyboard (Backspace deletes, Enter is OK), or move the ring
+over the keys with a controller.
+
+Phantom Zelda (Hyrule Castle, the Tower of Spirits)
+---------------------------------------------------
+Once Zelda can be given orders, the Zelda key (R on the keyboard, D-pad up on a
+controller) moves her. Settings > Gameplay > Phantom Zelda picks how:
+
+Free move (the default): the key hands the stick to her and back:
+  - press it: Zelda has the stick (the view goes to her). Walk her with the stick,
+    as you walk Link (a light tilt walks her slowly); she stops when you let go,
+    and walks into enemies and onto switches as she does on the DS. Link waits.
+  - press it again: the stick is Link's again (the view comes back to him).
+  - hold it while "Call" is shown (she is away from Link): she comes back to him.
+  - Warp Phantom: with a Phantom Eye in view, a "Warp" marker shows over it (the
+    one in the direction you steer); the action button teleports Zelda there.
+  - Torch Phantom: with an unlit torch near her, a "Light" marker shows over it;
+    the action button sends her flame to it.
+  - Wrecker Phantom: steer her and she rolls that way (she keeps rolling a little
+    after you let go, as on the DS).
+
+Default move (the DS's way, for rooms where Link and Zelda must move at once):
+  - hold the key and steer: a path is drawn from her feet the way you steer,
+    as the stylus draws it on the DS (Link waits while you draw).
+  - let go: she walks the path while the stick moves Link, both at once.
+  - press it quickly: the view goes to her and back.
+  - hold it while "Call" is shown: she comes back to him.
+  - the mouse can draw her path too, as the stylus does.
+What the key will do is shown beside the game's own icons at the bottom left.
+
+Riding her shield (lava, spikes): from a ledge or platform, walk Link up to her
+until "Ride" shows over her and press the action button: he jumps aboard. The
+Zelda key then moves her with Link on board (in either mode). To get off, bring
+her right up against a ledge, point the stick at it and press roll (B / Left
+Shift): he jumps off that way. Where he can't jump, a note says so and he
+stays aboard.
+
+Crested Doors ("draw the symbol"): walk up to the door until "Check" shows, press
+the action button, then draw the symbol in the panel with the pen: move it with
+the stick, hold the action button to draw freely, or press spin attack at each
+corner to draw straight lines (the first press puts the pen down). Roll lifts the
+pen and hands the symbol to the door.
+
+The train
+---------
+Stick up / down (arrow keys): move the gear lever a notch (forward speeds, stop,
+reverse). Left / right: slide the track switch at a junction. Hold roll (B /
+Left Shift): pull the whistle cord. Action: fire the cannon at the enemy nearest
+the middle of the view (a "Fire" marker shows which; look around to aim), or
+straight ahead when none is in reach. With the rabbit net, a rabbit by the track
+is marked "Catch" first: Action, and the train stops to catch it. In the field,
+"Catch" follows the rabbit; Action throws the net (a little ahead of the way it is
+hopping), and Action again turns the page once it is caught. Item (RB / E):
+the Route (rail map). Right stick (I J K L): look around. Menu: the menu bar.
+On the rail map the stations are targets for the gold ring: the action button on a
+station draws the shortest route to it, then GO!. For a route that must go another
+way, mark waypoints first: the forks of the track are targets too (the action button
+on a fork marks it, numbered; again unmarks it), spin attack on a station marks that
+station, and roll clears the marks. The route then runs through them in order.
+At the Goron Target Range the cannon's "Fire" marker skips the Goron faces.
+
+The Spirit Flute
+----------------
+Each of the six pipes has a button, left to right: LB, X, Y, A, B, RB on a
+controller; Q, F, G, Space, Left Shift, E on the keyboard. Hold one to slide that
+pipe under the mouthpiece and blow. The stick / D-pad also slides the pipes, with
+Blow to blow. Menu puts the flute away.
+
+Blowing (the whirlwind, dust, the flute): hold Blow (B on the keyboard, L3 on a
+controller). Your own microphone: Settings > Sound > Blowing and shouting:
+Microphone, then blow across it; the button still works.
+
+Keyboard and mouse (defaults; Settings > Controls > Keyboard keys to change)
+-----------------------------------------------------------------------------
+Arrow keys     walk (in menus: move the selection)
+Space          action
+Left Shift     roll (in menus: back)
+F              sword slash          G      spin attack
+E              use the item (tap: at once; hold: aim)
+Tab            Menu                 R      Phantom Zelda
+M              tap: corner map on/off; hold: the map large
+Z              the map              B (hold)  blow
+I J K L        look around on the train
+Mouse          the stylus: click what you see
+- and =        volume down / up     F9     mute
+F5 / F8        save / load state    F6 / F7  choose the state slot
+               (states saved with F5 from build 22 on also load in later builds)
+F10            frame counter        F11    fullscreen     F12  screenshot
+Esc            settings
+
+Controller (defaults; Settings > Controls > Controller buttons to change)
+--------------------------------------------------------------------------
+Left stick     walk / steer / move the selection
+A              action               B      roll / back
+X              sword slash          Y      spin attack
+RB             use the item         Back   Menu
+D-pad up       Phantom Zelda (while she can be given orders; otherwise the D-pad)
+L3             blow                 R3     tap: corner map on/off; hold: the map
+Right stick    look around on the train
+Guide, or Back + Start: settings
+
+The game's own text describes these controls (keyboard and mouse, Xbox or
+PlayStation names, following what you last pressed).
+
+Not done yet
+------------
+Some minigames still need the mouse.

@@ -1,0 +1,148 @@
+# Spirit Tracks USA: functions that differ between Rev 0 and Rev 1
+# module  rev0_addr  rev0_size  rev1_addr  rev1_size  mode   decomp name
+main   02036260     50  --------  ------  arm    __dorounddecup   (no Rev 1 match)
+main   02038c60     14  --------  ------  arm    func_02038c88   (no Rev 1 match)
+main   -------- ------  02036260     4c  arm    (Rev 1 only)
+main   -------- ------  020362ac      4  arm    (Rev 1 only)
+main   -------- ------  02038c60      c  arm    (Rev 1 only)
+main   -------- ------  02038c6c      8  arm    (Rev 1 only)
+main   -------- ------  0203d230     14  arm    (Rev 1 only)
+ov000  0206fc44    2a8  0206fc44    2dc  arm    func_ov000_0206fc64
+ov000  020843c8    174  020843fc    188  thumb  func_ov000_020843e8
+ov000  02084e38    408  02084e80    40c  arm    _ZN18PlayerLinkActor_9C19func_ov000_02084e58EihP7VecFx32S1_S1_S1_i
+ov000  0208bc7c     84  0208bcc8     88  arm    _ZN18UnkStruct_027e0ce019func_ov000_0208bc9cEii
+ov000  0208cf00    20c  0208cf50    210  arm    func_ov000_0208cf20
+ov001  020c0a04     b8  --------  ------  arm    DetectFlashcart   (no Rev 1 match)
+ov001  020c0abc     b8  --------  ------  arm    DetectNotFlashcart   (no Rev 1 match)
+ov001  020c0b74     b8  --------  ------  arm    DetectEmulator   (no Rev 1 match)
+ov001  020c0c2c     b8  --------  ------  arm    DetectNotEmulator   (no Rev 1 match)
+ov001  020c0ce4     98  --------  ------  arm    DetectDummy   (no Rev 1 match)
+ov001  020c0d7c     98  --------  ------  arm    DetectNotDummy   (no Rev 1 match)
+ov001  020c1130     d8  --------  ------  arm    Integrity_MACOwner_IsBad   (no Rev 1 match)
+ov001  020c1208    114  --------  ------  arm    Integrity_MACOwner_IsGood   (no Rev 1 match)
+ov001  020c131c     d8  --------  ------  arm    Integrity_ROMTest_IsBad   (no Rev 1 match)
+ov001  020c13f4    114  --------  ------  arm    Integrity_ROMTest_IsGood   (no Rev 1 match)
+ov001  020c19cc     b0  --------  ------  arm    MACOwner_IsBad   (no Rev 1 match)
+ov001  020c1a7c     b0  --------  ------  arm    MACOwner_IsGood   (no Rev 1 match)
+ov001  020c1c1c    184  --------  ------  arm    ROMUtil_Read   (no Rev 1 match)
+ov001  020c1da0     58  --------  ------  arm    ROMUtil_CRC32   (no Rev 1 match)
+ov001  020c1ee8     c4  --------  ------  arm    ROMTest_IsBad   (no Rev 1 match)
+ov001  020c1fac     c4  --------  ------  arm    ROMTest_IsGood   (no Rev 1 match)
+ov001  -------- ------  020c0a44     b8  arm    (Rev 1 only)
+ov001  -------- ------  020c0afc     b8  arm    (Rev 1 only)
+ov001  -------- ------  020c0bb4     b8  arm    (Rev 1 only)
+ov001  -------- ------  020c0c6c     b8  arm    (Rev 1 only)
+ov001  -------- ------  020c0d24     98  arm    (Rev 1 only)
+ov001  -------- ------  020c0dbc     98  arm    (Rev 1 only)
+ov001  -------- ------  020c1170     d8  arm    (Rev 1 only)
+ov001  -------- ------  020c1248    114  arm    (Rev 1 only)
+ov001  -------- ------  020c135c     d8  arm    (Rev 1 only)
+ov001  -------- ------  020c1434    114  arm    (Rev 1 only)
+ov001  -------- ------  020c1a0c     b0  arm    (Rev 1 only)
+ov001  -------- ------  020c1abc     b0  arm    (Rev 1 only)
+ov001  -------- ------  020c1c5c    184  arm    (Rev 1 only)
+ov001  -------- ------  020c1de0     58  arm    (Rev 1 only)
+ov001  -------- ------  020c1f28     c4  arm    (Rev 1 only)
+ov001  -------- ------  020c1fec     c4  arm    (Rev 1 only)
+ov004  020b7900    124  020b7940    138  arm    func_ov004_020b7920
+ov009  020b6744     f8  020b6784    15c  arm    func_ov009_020b6764
+ov018  020c57f4     28  020c5834     30  arm    _ZN24UnkStruct_ov000_020b5300C1Ev
+ov024  020c48ac     38  020c48ec     58  thumb  _ZN17GameModeAdventure8vfunc_08Ev
+ov024  020c5544    788  020c55a4    734  arm    _ZN20AdventureModeManager8vfunc_24Ev
+ov024  020c6920     5c  020c692c     8c  arm    _ZN20AdventureModeManager19func_ov024_020c6940Eii
+ov024  020cdd1c    118  020cdd58    144  arm    _ZN16UICounter_Health19func_ov024_020cdd3cEhh
+ov024  020cdfb8    240  020ce020    2b8  arm    _ZN16UICounter_Health19func_ov024_020cdfd8Ev
+ov024  020cee44     20  020cef24     4c  arm    _ZN15UICounter_Cargo19func_ov024_020cee64Ev
+ov024  020cee64     d4  020cef70     e8  arm    _ZN15UICounter_Cargo19func_ov024_020cee84Ev
+ov031  020ef508     48  020ef628     58  arm    _ZN10ActorHeart19func_ov031_020ef528Ev
+ov032  0211ff18    1e0  02120058    200  arm    _ZN12ActorUnkNSSW6UpdateEv
+ov032  02120874    2a0  021209d4    2ec  arm    _ZN12ActorUnkNSSW19func_ov032_02120894Ei
+ov032  02120bdc     68  02120d88     78  arm    _ZN12ActorUnkNSSW19func_ov032_02120bfcEP5Actor
+ov036  0211a594    134  0211a6d4    138  arm    func_ov036_0211a5b4
+ov037  021199ac     84  02119aec     8c  arm    func_ov037_021199cc
+ov037  0211b3a8     20  0211b4f0     24  arm    func_ov037_0211b3c8
+ov041  021286a0     90  --------  ------  arm    func_ov041_021286c0   (no Rev 1 match)
+ov041  02128a24     ac  02128c14     9c  arm    func_ov041_02128a44
+ov041  02128b4c     40  02128d2c     50  arm    func_ov041_02128b6c
+ov041  -------- ------  021287e0     70  arm    (Rev 1 only)
+ov041  -------- ------  02128850     c4  arm    (Rev 1 only)
+ov041  -------- ------  02128914      c  arm    (Rev 1 only)
+ov041  -------- ------  0212d164     10  arm    (Rev 1 only)
+ov044  02127574     9c  021276b4     a8  arm    _ZN12ActorUnkICBB19func_ov044_02127594Ev
+ov044  02127610    2d8  0212775c    300  arm    _ZN12ActorUnkICBB19func_ov044_02127630Ev
+ov044  0212b354    19c  0212b4c8    1ac  arm    _ZN12ActorUnkIBBA19func_ov044_0212b374Ev
+ov044  0212b4f0     28  0212b674      c  arm    _ZN12ActorUnkIBBA19func_ov044_0212b510Ev
+ov049  02134f4c    108  0213508c    10c  arm    _ZN12ActorUnkPOST19func_ov049_02134f6cEv
+ov049  021350e0     cc  02135224     c4  arm    _ZN12ActorUnkPOST19func_ov049_02135100Ev
+ov057  0213aca4     50  0213adc4     64  arm    _ZN12ActorUnkELVT19func_ov057_0213acc4Ev
+ov057  0213b294    21c  0213b3c8    228  arm    _ZN12ActorUnkELVT19func_ov057_0213b2b4Ev
+ov063  0215fea4    134  0215ffc4    138  arm    _ZN16MapObjectUnkWLMSC1Ev
+ov063  02160010    224  --------  ------  arm    _ZN16MapObjectUnkWLMS8vfunc_38Ev   (no Rev 1 match)
+ov063  02160560    108  021606bc    110  arm    _ZN16MapObjectUnkWLMS19func_ov063_02160580Esi
+ov063  -------- ------  02160134     34  arm    (Rev 1 only)
+ov063  -------- ------  02160168    228  arm    (Rev 1 only)
+ov068  0215a87c     28  0215a99c     30  arm    _ZN12ActorUnkTSCNC1Ev
+ov068  0215a8c0     f4  --------  ------  arm    _ZN12ActorUnkTSCN19func_ov068_0215a8e0Ev   (no Rev 1 match)
+ov068  0215e048     d8  --------  ------  arm    func_ov068_0215e068   (no Rev 1 match)
+ov068  0215e2a0     30  --------  ------  arm    func_ov068_0215e2c0   (no Rev 1 match)
+ov068  0215e2d0     80  --------  ------  arm    func_ov068_0215e2f0   (no Rev 1 match)
+ov068  -------- ------  0215a9e8    118  arm    (Rev 1 only)
+ov068  -------- ------  0215ab00     f0  arm    (Rev 1 only)
+ov068  -------- ------  0215e284     e0  arm    (Rev 1 only)
+ov068  -------- ------  0215e364     1c  arm    (Rev 1 only)
+ov068  -------- ------  0215e380     7c  arm    (Rev 1 only)
+ov068  -------- ------  0215e54c     10  arm    (Rev 1 only)
+ov068  -------- ------  0215e58c     68  arm    (Rev 1 only)
+ov070  0214c20c    128  0214c32c    13c  arm    _ZN12ActorUnkRYAW19func_ov070_0214c22cEv
+ov070  0214c4d4    208  0214c608    25c  arm    _ZN12ActorUnkRYAW19func_ov070_0214c4f4Ev
+ov073  0215edd8    240  0215ef58    24c  arm    _ZN12ActorUnkBDEA19func_ov073_0215edf8Ev
+ov073  0215f018    5d4  0215f1a4    628  arm    _ZN12ActorUnkBDEA19func_ov073_0215f038Ev
+ov075  02150ccc    448  02150e4c    450  arm    func_ov075_02150cec
+ov075  0215113c    234  021512c4    214  arm    func_ov075_0215115c
+ov075  0215288c    1e0  021529f4    1d4  arm    func_ov075_021528ac
+ov075  02153964    168  02153ac0    164  arm    func_ov075_02153984
+ov075  02153acc     c4  02153c24     d0  arm    func_ov075_02153aec
+ov075  02153bd0    230  02153d34    20c  arm    func_ov075_02153bf0
+ov080  02150d38    3fc  02150eb8    400  arm    _ZN12ActorUnkICBSC1Ev
+ov080  021511b8     f4  0215133c     f0  arm    _ZN12ActorUnkICBS19func_ov080_021511d8Ev
+ov080  021512ac     fc  0215142c     f8  arm    _ZN12ActorUnkICBSD0Ev
+ov080  02151724     f8  021518a0     f0  arm    _ZN12ActorUnkICBS19func_ov080_02151744Ev
+ov080  02151f38    120  021520ac    118  arm    _ZN12ActorUnkICBS19func_ov080_02151f58Ev
+ov080  02152200    a44  0215236c    a3c  arm    _ZN12ActorUnkICBS19func_ov080_02152220Ev
+ov080  021533fc     e4  02153560     e0  arm    _ZN12ActorUnkICBS19func_ov080_0215341cEv
+ov080  021534e0    998  02153640    9a8  arm    _ZN12ActorUnkICBS19func_ov080_02153500Ev
+ov080  0215432c    484  0215449c    49c  arm    _ZN12ActorUnkICBS19func_ov080_0215434cEv
+ov080  02154bb8    91c  02154d40    934  arm    _ZN12ActorUnkICBS19func_ov080_02154bd8Ev
+ov080  021556e8     70  02155888     6c  arm    _ZN12ActorUnkICBS19func_ov080_02155708Ev
+ov080  02155758     68  021558f4     78  arm    _ZN12ActorUnkICBS19func_ov080_02155778Ev
+ov080  021557c0     dc  0215596c    10c  arm    _ZN12ActorUnkICBS19func_ov080_021557e0Ev
+ov080  0215589c    12c  02155a78    138  arm    _ZN12ActorUnkICBS19func_ov080_021558bcEv
+ov080  021559c8    274  02155bb0    318  arm    _ZN12ActorUnkICBS19func_ov080_021559e8Ev
+ov080  02155e88     64  02156114     60  arm    _ZN12ActorUnkICBS19func_ov080_02155ea8Ev
+ov080  02157310    10c  02157598    108  arm    _ZN12ActorUnkICBS19func_ov080_02157330Ev
+ov080  021577fc     64  02157a80     60  arm    _ZN12ActorUnkICBS19func_ov080_0215781cEv
+ov080  02157dd8   16a8  02158058   1690  arm    _ZN12ActorUnkICBS19func_ov080_02157df8Ev
+ov080  02159570    17c  021597d8    178  arm    _ZN12ActorUnkICBS19func_ov080_02159590Ev
+ov080  021596ec    194  02159950    19c  arm    _ZN12ActorUnkICBS19func_ov080_0215970cEv
+ov080  02159880    4d8  02159aec    4e0  arm    _ZN12ActorUnkICBS19func_ov080_021598a0Ev
+ov080  02159d58    114  02159fcc    118  arm    _ZN12ActorUnkICBS19func_ov080_02159d78Ev
+ov080  0215a078     94  0215a2f0     a0  arm    _ZN12ActorUnkICBS19func_ov080_0215a098Ev
+ov080  0215ad70     8c  0215aff4     84  arm    _ZN12ActorUnkICBS19func_ov080_0215ad90Ev
+ov080  0215ae88    4b8  --------  ------  arm    _ZN12ActorUnkICBS19func_ov080_0215aea8Ev   (no Rev 1 match)
+ov080  0215b340     6c  --------  ------  arm    _ZN12ActorUnkICBS19func_ov080_0215b360Ev   (no Rev 1 match)
+ov080  0215bbec     e8  0215be6c     ec  arm    _ZN12ActorUnkICBS19func_ov080_0215bc0cEv
+ov080  0215bcd4    138  0215bf58    13c  arm    _ZN12ActorUnkICBS19func_ov080_0215bcf4Ev
+ov080  0215c174    37c  0215c3fc    374  arm    _ZN12ActorUnkICBS19func_ov080_0215c194Ev
+ov080  0215dfec    1c8  0215e26c    1d8  arm    _ZN12ActorUnkICBA19func_ov080_0215e00cEv
+ov080  0215e1b4     54  0215e444     34  arm    _ZN12ActorUnkICBA19func_ov080_0215e1d4Ev
+ov080  -------- ------  0215b104    4c4  arm    (Rev 1 only)
+ov080  -------- ------  0215b630     64  arm    (Rev 1 only)
+ov094  02171130     40  021712b0     4c  arm    _ZN16MapObjectUnkWLMP19func_ov094_02171150Ev
+ov094  02171170     40  021712fc     4c  arm    _ZN16MapObjectUnkWLMPC1Ev
+ov094  021712f8    190  --------  ------  arm    _ZN16MapObjectUnkWLMP19func_ov094_02171318Ev   (no Rev 1 match)
+ov094  02171488     c4  --------  ------  arm    _ZN16MapObjectUnkWLMP19func_ov094_021714a8Ev   (no Rev 1 match)
+ov094  -------- ------  02171490     34  arm    (Rev 1 only)
+ov094  -------- ------  021714c4    17c  arm    (Rev 1 only)
+ov094  -------- ------  02171640     d4  arm    (Rev 1 only)
+ov095  02180370    420  02180560    42c  arm    func_ov095_02180390
+ov095  -------- ------  0217a55c     10  arm    (Rev 1 only)

@@ -1,0 +1,32 @@
+# Functions replaced or wrapped by native code in the runtime (Spirit Tracks USA Rev 1, tools/rev1 config).
+#   module:address  replace|wrap  c_function
+# NitroSDK thread context switch (OS_SaveContext / OS_LoadContext)
+main:020270f8  wrap     hle_os_save_context
+main:02027144  replace  hle_os_load_context
+# OS_CreateThread: a thread made again on the record of one that has ended starts fresh (threads.c)
+main:02026ba4  wrap     hle_os_create_thread
+# harness: scene log / test warp (runtime/src/st_warp.c); the scene-change request
+# (UnkStruct_027e09a4::func_ov001_020b6924) and the loader it calls (020b6758), Rev 1
+ov001:020b6944 wrap hle_st_scene_request
+ov001:020b6778 wrap hle_st_scene_load
+# (Rev 1 addresses from tools/rev1's config: the decomp's names are not Rev 1 addresses; overlays shift
+#  by different amounts, e.g. ov001 / ov017 +0x40, ov000 +0x34 .. +0x54)
+ov017:020bb680 wrap hle_st_adv_update
+ov000:02096b28 wrap hle_st_no_touch
+# the Music and Sound effects volumes (runtime/src/st_sound.c): the NNS sound library's sequence start
+# (NNSi_SndPlayerStartSeq, tags a player as music or effects), its per-player volume (SND_SetPlayerVolume)
+# and the streams' volume (NNS_SndStrmSetVolume)
+main:020032c8 wrap hle_st_seq_start
+main:0202a34c wrap hle_st_player_volume
+main:020067b4 wrap hle_st_strm_volume
+# the INF1 entry a loaded message file hands out (record, message index): which line the game just
+# looked up (dialogue.c dialogue_recent; Zelda's train remarks are drawn again from their text). Rev 0 = Rev 1
+ov000:02067548 wrap hle_st_bmg_entry
+# the message window's character step (func_ov000_020686d8 in the decomp, at 020686b8; Rev 0 = Rev 1): the
+# Gameplay page's Text speed writes more than one plain character a step (hle_enh.c)
+ov000:020686b8 wrap hle_st_msg_char
+# Phantom Zelda's walk step (func_ov093_0216b060 in the decomp, at 0216b1c0): the point she heads for is put ahead of
+# her the way the stick points while the port has her moving (assist_st.c, no drawn path)
+ov093:0216b1c0 wrap hle_st_zelda_step
+ov093:0216b76c wrap hle_st_zelda_pathdraw
+ov093:02169340 wrap hle_st_zelda_pathmark

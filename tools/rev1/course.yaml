@@ -1,0 +1,3404 @@
+test_trn:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x00'
+  unk_1D: '0x06'
+  unk_1E: '0xFF'
+  unk_1F: '0x00'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_trn2:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x00'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_pre:
+  unk_10: '0x01'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_iwa:
+  unk_10: '0x01'
+  numRooms: 5
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x65'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+t_area0:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 0
+  saveCourseIndex: 0
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x1A'
+  unk_1D: '0x05'
+  unk_1E: '0xFF'
+  unk_1F: '0x03'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 0
+      unk_02: '0x00'
+      unk_03: '0x00'
+t_area1:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 1
+  saveCourseIndex: 1
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x00'
+  unk_1C: '0x1B'
+  unk_1D: '0x05'
+  unk_1E: '0xFF'
+  unk_1F: '0x04'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 1
+      unk_02: '0x01'
+      unk_03: '0x00'
+t_area2:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 2
+  saveCourseIndex: 2
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x1C'
+  unk_1D: '0x05'
+  unk_1E: '0xFF'
+  unk_1F: '0x05'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 2
+      unk_02: '0x02'
+      unk_03: '0x00'
+t_area3:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 3
+  saveCourseIndex: 3
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x1D'
+  unk_1D: '0x05'
+  unk_1E: '0xFF'
+  unk_1F: '0x06'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 3
+      unk_02: '0x03'
+      unk_03: '0x00'
+t_tutorial:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 4
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x1A'
+  unk_1D: '0x06'
+  unk_1E: '0xFF'
+  unk_1F: '0x1E'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 4
+      unk_02: '0x04'
+      unk_03: '0x00'
+t_forest:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 5
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x1A'
+  unk_1D: '0x06'
+  unk_1E: '0xFF'
+  unk_1F: '0x07'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x05'
+      unk_03: '0x00'
+t_smarine:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 6
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x60'
+  unk_1C: '0x1C'
+  unk_1D: '0x06'
+  unk_1E: '0xFF'
+  unk_1F: '0x08'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 5
+      unk_02: '0x06'
+      unk_03: '0x00'
+t_smount:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 7
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x00'
+  unk_1C: '0x1B'
+  unk_1D: '0x06'
+  unk_1E: '0xFF'
+  unk_1F: '0x1F'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x07'
+      unk_03: '0x00'
+t_smount2:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 8
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x00'
+  unk_1D: '0x06'
+  unk_1E: '0xFF'
+  unk_1F: '0x1F'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x08'
+      unk_03: '0x00'
+t_smount3:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 9
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x00'
+  unk_1D: '0x06'
+  unk_1E: '0xFF'
+  unk_1F: '0x1F'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x09'
+      unk_03: '0x00'
+t_minigame:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x1D'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x20'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+t_dark:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x00'
+  unk_1C: '0x00'
+  unk_1D: '0x07'
+  unk_1E: '0xFF'
+  unk_1F: '0x21'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+t_eviltrain:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 10
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x00'
+  unk_1C: '0x00'
+  unk_1D: '0x07'
+  unk_1E: '0xFF'
+  unk_1F: '0x22'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x0A'
+      unk_03: '0x00'
+t_eviltrain2:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x00'
+  unk_1C: '0x00'
+  unk_1D: '0x07'
+  unk_1E: '0xFF'
+  unk_1F: '0x22'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+t_eviltrain3:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x00'
+  unk_1C: '0x00'
+  unk_1D: '0x07'
+  unk_1E: '0xFF'
+  unk_1F: '0x22'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+d_main:
+  unk_10: '0x03'
+  numRooms: 40
+  unk_15: '0x00'
+  titleCardMsgIndex: 4
+  saveCourseIndex: 11
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x65'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x09'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 6
+      unk_02: '0x0B'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 7
+      unk_02: '0x0C'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0x0D'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 8
+      unk_02: '0x0E'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 9
+      unk_02: '0x0F'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 10
+      unk_02: '0x10'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0x11'
+      unk_03: '0x00'
+    room_index_7:
+      mapPaintIndex: 11
+      unk_02: '0x12'
+      unk_03: '0x00'
+    room_index_8:
+      mapPaintIndex: 12
+      unk_02: '0x13'
+      unk_03: '0x00'
+    room_index_9:
+      mapPaintIndex: 13
+      unk_02: '0x14'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 14
+      unk_02: '0x15'
+      unk_03: '0x00'
+    room_index_11:
+      mapPaintIndex: 255
+      unk_02: '0x16'
+      unk_03: '0x00'
+    room_index_12:
+      mapPaintIndex: 15
+      unk_02: '0x17'
+      unk_03: '0x00'
+    room_index_13:
+      mapPaintIndex: 16
+      unk_02: '0x18'
+      unk_03: '0x00'
+    room_index_14:
+      mapPaintIndex: 17
+      unk_02: '0x19'
+      unk_03: '0x00'
+    room_index_15:
+      mapPaintIndex: 255
+      unk_02: '0x1A'
+      unk_03: '0x00'
+    room_index_16:
+      mapPaintIndex: 18
+      unk_02: '0x1B'
+      unk_03: '0x00'
+    room_index_17:
+      mapPaintIndex: 19
+      unk_02: '0x1C'
+      unk_03: '0x00'
+    room_index_18:
+      mapPaintIndex: 20
+      unk_02: '0x1D'
+      unk_03: '0x00'
+    room_index_19:
+      mapPaintIndex: 21
+      unk_02: '0x1E'
+      unk_03: '0x00'
+    room_index_20:
+      mapPaintIndex: 255
+      unk_02: '0x1F'
+      unk_03: '0x00'
+    room_index_21:
+      mapPaintIndex: 22
+      unk_02: '0x20'
+      unk_03: '0x00'
+    room_index_22:
+      mapPaintIndex: 23
+      unk_02: '0x21'
+      unk_03: '0x00'
+    room_index_23:
+      mapPaintIndex: 24
+      unk_02: '0x22'
+      unk_03: '0x00'
+    room_index_24:
+      mapPaintIndex: 25
+      unk_02: '0x23'
+      unk_03: '0x00'
+    room_index_29:
+      mapPaintIndex: 26
+      unk_02: '0x24'
+      unk_03: '0x00'
+    room_index_30:
+      mapPaintIndex: 27
+      unk_02: '0x25'
+      unk_03: '0x00'
+    room_index_31:
+      mapPaintIndex: 28
+      unk_02: '0x26'
+      unk_03: '0x00'
+    room_index_32:
+      mapPaintIndex: 29
+      unk_02: '0x27'
+      unk_03: '0x00'
+    room_index_33:
+      mapPaintIndex: 30
+      unk_02: '0x28'
+      unk_03: '0x00'
+    room_index_34:
+      mapPaintIndex: 31
+      unk_02: '0x29'
+      unk_03: '0x00'
+    room_index_35:
+      mapPaintIndex: 255
+      unk_02: '0x2A'
+      unk_03: '0x00'
+    room_index_36:
+      mapPaintIndex: 32
+      unk_02: '0x2B'
+      unk_03: '0x00'
+    room_index_40:
+      mapPaintIndex: 255
+      unk_02: '0x2C'
+      unk_03: '0x00'
+    room_index_41:
+      mapPaintIndex: 255
+      unk_02: '0x2D'
+      unk_03: '0x00'
+    room_index_42:
+      mapPaintIndex: 255
+      unk_02: '0x2E'
+      unk_03: '0x00'
+    room_index_43:
+      mapPaintIndex: 255
+      unk_02: '0x2F'
+      unk_03: '0x00'
+    room_index_44:
+      mapPaintIndex: 255
+      unk_02: '0x30'
+      unk_03: '0x00'
+    room_index_45:
+      mapPaintIndex: 255
+      unk_02: '0x31'
+      unk_03: '0x00'
+    room_index_46:
+      mapPaintIndex: 255
+      unk_02: '0x32'
+      unk_03: '0x00'
+d_main_f:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x01'
+  titleCardMsgIndex: 4
+  saveCourseIndex: 12
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x02'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x0A'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0x33'
+      unk_03: '0x00'
+d_main_s:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 13
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x65'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x23'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x34'
+      unk_03: '0x00'
+d_main_a:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 14
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x65'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x0A'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x35'
+      unk_03: '0x00'
+d_main_w:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 15
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x65'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x29'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x36'
+      unk_03: '0x00'
+d_tutorial:
+  unk_10: '0x01'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 5
+  saveCourseIndex: 16
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x0B'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x0B'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 33
+      unk_02: '0x37'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 34
+      unk_02: '0x38'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 35
+      unk_02: '0x39'
+      unk_03: '0x00'
+d_forest:
+  unk_10: '0x01'
+  numRooms: 5
+  unk_15: '0x00'
+  titleCardMsgIndex: 6
+  saveCourseIndex: 17
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x0B'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x0C'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 36
+      unk_02: '0x3A'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 37
+      unk_02: '0x3B'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 38
+      unk_02: '0x3C'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0x3D'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 255
+      unk_02: '0x3E'
+      unk_03: '0x00'
+d_snow:
+  unk_10: '0x01'
+  numRooms: 6
+  unk_15: '0x00'
+  titleCardMsgIndex: 7
+  saveCourseIndex: 18
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x4C'
+  unk_1C: '0x0C'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x0D'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 39
+      unk_02: '0x3F'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 40
+      unk_02: '0x40'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 41
+      unk_02: '0x41'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0x42'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0x43'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 39
+      unk_02: '0x44'
+      unk_03: '0x00'
+d_water:
+  unk_10: '0x01'
+  numRooms: 9
+  unk_15: '0x00'
+  titleCardMsgIndex: 8
+  saveCourseIndex: 19
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x0D'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x0E'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 42
+      unk_02: '0x45'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 43
+      unk_02: '0x46'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 44
+      unk_02: '0x47'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 45
+      unk_02: '0x48'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 46
+      unk_02: '0x49'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 47
+      unk_02: '0x4A'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0x4B'
+      unk_03: '0x00'
+    room_index_7:
+      mapPaintIndex: 255
+      unk_02: '0x4C'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 255
+      unk_02: '0x4D'
+      unk_03: '0x00'
+d_flame:
+  unk_10: '0x01'
+  numRooms: 8
+  unk_15: '0x00'
+  titleCardMsgIndex: 9
+  saveCourseIndex: 20
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x06'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x0F'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 48
+      unk_02: '0x4E'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 49
+      unk_02: '0x4F'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 50
+      unk_02: '0x50'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 51
+      unk_02: '0x51'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 52
+      unk_02: '0x52'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0x53'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0x54'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 255
+      unk_02: '0x55'
+      unk_03: '0x00'
+d_sand:
+  unk_10: '0x01'
+  numRooms: 7
+  unk_15: '0x00'
+  titleCardMsgIndex: 10
+  saveCourseIndex: 21
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x0E'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x24'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 53
+      unk_02: '0x56'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 54
+      unk_02: '0x57'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 55
+      unk_02: '0x58'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 56
+      unk_02: '0x59'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0x5A'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0x5B'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0x5C'
+      unk_03: '0x00'
+b_forest:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 22
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x74'
+  unk_1C: '0x03'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x10'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x5D'
+      unk_03: '0x00'
+b_snow:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 23
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x5C'
+  unk_1C: '0x04'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x11'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x5E'
+      unk_03: '0x00'
+b_water:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 24
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x74'
+  unk_1C: '0x05'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x12'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x5F'
+      unk_03: '0x00'
+b_flame:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 25
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x34'
+  unk_1C: '0x06'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x13'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x60'
+      unk_03: '0x00'
+b_sand:
+  unk_10: '0x01'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 26
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x07'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x25'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x61'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0x62'
+      unk_03: '0x00'
+b_deago:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 27
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x65'
+  unk_1C: '0x08'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x14'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x63'
+      unk_03: '0x00'
+b_last1:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 28
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x05'
+  unk_1C: '0x09'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x26'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x64'
+      unk_03: '0x00'
+b_last2:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 29
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x46'
+  unk_1C: '0x0A'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x27'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x65'
+      unk_03: '0x00'
+b_last22:
+  unk_10: '0x00'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 30
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x04'
+  unk_1C: '0x13'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x27'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x66'
+      unk_03: '0x00'
+b_last23:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 31
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x46'
+  unk_1C: '0x0A'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x27'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0x67'
+      unk_03: '0x00'
+f_hyral:
+  unk_10: '0x00'
+  numRooms: 8
+  unk_15: '0x00'
+  titleCardMsgIndex: 12
+  saveCourseIndex: 32
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x66'
+  unk_1C: '0x10'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x16'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 57
+      unk_02: '0x68'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 58
+      unk_02: '0x69'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 59
+      unk_02: '0x6A'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0x6B'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 60
+      unk_02: '0x6C'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0x6D'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0x6E'
+      unk_03: '0x00'
+    room_index_7:
+      mapPaintIndex: 255
+      unk_02: '0x6F'
+      unk_03: '0x00'
+f_htown:
+  unk_10: '0x00'
+  numRooms: 6
+  unk_15: '0x00'
+  titleCardMsgIndex: 13
+  saveCourseIndex: 33
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x62'
+  unk_1C: '0x11'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x17'
+  defaultMapPaintIndex: 61
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 61
+      unk_02: '0x70'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 61
+      unk_02: '0x71'
+      unk_03: '0x00'
+    room_index_11:
+      mapPaintIndex: 61
+      unk_02: '0x72'
+      unk_03: '0x00'
+    room_index_12:
+      mapPaintIndex: 61
+      unk_02: '0x73'
+      unk_03: '0x00'
+    room_index_13:
+      mapPaintIndex: 61
+      unk_02: '0x74'
+      unk_03: '0x00'
+    room_index_14:
+      mapPaintIndex: 61
+      unk_02: '0x75'
+      unk_03: '0x00'
+f_forest1:
+  unk_10: '0x00'
+  numRooms: 5
+  unk_15: '0x00'
+  titleCardMsgIndex: 14
+  saveCourseIndex: 34
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x14'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x18'
+  defaultMapPaintIndex: 62
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 62
+      unk_02: '0x76'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 62
+      unk_02: '0x77'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 62
+      unk_02: '0x78'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 62
+      unk_02: '0x79'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 62
+      unk_02: '0x7A'
+      unk_03: '0x00'
+f_snow:
+  unk_10: '0x00'
+  numRooms: 8
+  unk_15: '0x00'
+  titleCardMsgIndex: 15
+  saveCourseIndex: 35
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x4C'
+  unk_1C: '0x15'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x19'
+  defaultMapPaintIndex: 63
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 63
+      unk_02: '0x7B'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 63
+      unk_02: '0x7C'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 63
+      unk_02: '0x7D'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 63
+      unk_02: '0x7E'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 63
+      unk_02: '0x7F'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 63
+      unk_02: '0x80'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 63
+      unk_02: '0x81'
+      unk_03: '0x00'
+    room_index_7:
+      mapPaintIndex: 63
+      unk_02: '0x82'
+      unk_03: '0x00'
+f_water:
+  unk_10: '0x00'
+  numRooms: 5
+  unk_15: '0x00'
+  titleCardMsgIndex: 16
+  saveCourseIndex: 36
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x16'
+  unk_1D: '0x02'
+  unk_1E: '0xFF'
+  unk_1F: '0x1A'
+  defaultMapPaintIndex: 64
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 64
+      unk_02: '0x83'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 64
+      unk_02: '0x84'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 64
+      unk_02: '0x85'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 64
+      unk_02: '0x86'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 64
+      unk_02: '0x87'
+      unk_03: '0x00'
+f_flame:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x03'
+  titleCardMsgIndex: 17
+  saveCourseIndex: 37
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x17'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1B'
+  defaultMapPaintIndex: 65
+  roomEntries:
+    room_index_2:
+      mapPaintIndex: 65
+      unk_02: '0x88'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 65
+      unk_02: '0x89'
+      unk_03: '0x00'
+f_flame5:
+  unk_10: '0x00'
+  numRooms: 9
+  unk_15: '0x00'
+  titleCardMsgIndex: 17
+  saveCourseIndex: 38
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x17'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1B'
+  defaultMapPaintIndex: 66
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 66
+      unk_02: '0x8A'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 66
+      unk_02: '0x8B'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 66
+      unk_02: '0x8C'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 66
+      unk_02: '0x8D'
+      unk_03: '0x00'
+    room_index_11:
+      mapPaintIndex: 66
+      unk_02: '0x8E'
+      unk_03: '0x00'
+    room_index_12:
+      mapPaintIndex: 66
+      unk_02: '0x8F'
+      unk_03: '0x00'
+    room_index_13:
+      mapPaintIndex: 66
+      unk_02: '0x90'
+      unk_03: '0x00'
+    room_index_14:
+      mapPaintIndex: 66
+      unk_02: '0x91'
+      unk_03: '0x00'
+    room_index_15:
+      mapPaintIndex: 66
+      unk_02: '0x92'
+      unk_03: '0x00'
+f_first:
+  unk_10: '0x00'
+  numRooms: 4
+  unk_15: '0x00'
+  titleCardMsgIndex: 20
+  saveCourseIndex: 39
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x60'
+  unk_1C: '0x12'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1C'
+  defaultMapPaintIndex: 67
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 67
+      unk_02: '0x93'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 67
+      unk_02: '0x94'
+      unk_03: '0x00'
+    room_index_11:
+      mapPaintIndex: 67
+      unk_02: '0x95'
+      unk_03: '0x00'
+    room_index_12:
+      mapPaintIndex: 67
+      unk_02: '0x96'
+      unk_03: '0x00'
+f_forest2:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 21
+  saveCourseIndex: 40
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x13'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x18'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 68
+      unk_02: '0x97'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0x98'
+      unk_03: '0x00'
+f_snow2:
+  unk_10: '0x00'
+  numRooms: 4
+  unk_15: '0x00'
+  titleCardMsgIndex: 22
+  saveCourseIndex: 41
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x4C'
+  unk_1C: '0x13'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x19'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 69
+      unk_02: '0x99'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 70
+      unk_02: '0x9A'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0x9B'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0x9C'
+      unk_03: '0x00'
+f_water2:
+  unk_10: '0x00'
+  numRooms: 4
+  unk_15: '0x00'
+  titleCardMsgIndex: 23
+  saveCourseIndex: 42
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x13'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1A'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 71
+      unk_02: '0x9D'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 72
+      unk_02: '0x9E'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 73
+      unk_02: '0x9F'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xA0'
+      unk_03: '0x00'
+f_flame2:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 24
+  saveCourseIndex: 43
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x13'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1B'
+  defaultMapPaintIndex: 74
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 74
+      unk_02: '0xA1'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 74
+      unk_02: '0xA2'
+      unk_03: '0x00'
+f_sand:
+  unk_10: '0x00'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 25
+  saveCourseIndex: 44
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x13'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x28'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 75
+      unk_02: '0xA3'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xA4'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xA5'
+      unk_03: '0x00'
+f_tetsuo:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 19
+  saveCourseIndex: 45
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x4C'
+  unk_1C: '0x15'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x19'
+  defaultMapPaintIndex: 76
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 76
+      unk_02: '0xA6'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 76
+      unk_02: '0xA7'
+      unk_03: '0x00'
+f_bridge:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 26
+  saveCourseIndex: 46
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x44'
+  unk_1C: '0x12'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x19'
+  defaultMapPaintIndex: 77
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 77
+      unk_02: '0xA8'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 77
+      unk_02: '0xA9'
+      unk_03: '0x00'
+f_bridge2:
+  unk_10: '0x00'
+  numRooms: 4
+  unk_15: '0x00'
+  titleCardMsgIndex: 18
+  saveCourseIndex: 47
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x12'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x18'
+  defaultMapPaintIndex: 78
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 78
+      unk_02: '0xAA'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 78
+      unk_02: '0xAB'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 78
+      unk_02: '0xAC'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 78
+      unk_02: '0xAD'
+      unk_03: '0x00'
+f_forest3:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 48
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x14'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x18'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xAE'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xAF'
+      unk_03: '0x00'
+f_water3:
+  unk_10: '0x00'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 49
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x13'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1A'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 79
+      unk_02: '0xB0'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 255
+      unk_02: '0xB1'
+      unk_03: '0x00'
+    room_index_11:
+      mapPaintIndex: 255
+      unk_02: '0xB2'
+      unk_03: '0x00'
+f_ajito:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 11
+  saveCourseIndex: 50
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x18'
+  unk_1D: '0x02'
+  unk_1E: '0xFF'
+  unk_1F: '0x1A'
+  defaultMapPaintIndex: 80
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 80
+      unk_02: '0xB3'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 80
+      unk_02: '0xB4'
+      unk_03: '0x00'
+f_ajito2:
+  unk_10: '0x00'
+  numRooms: 4
+  unk_15: '0x00'
+  titleCardMsgIndex: 11
+  saveCourseIndex: 51
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x18'
+  unk_1D: '0x02'
+  unk_1E: '0xFF'
+  unk_1F: '0x1A'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xB5'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xB6'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xB7'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xB8'
+      unk_03: '0x00'
+f_flame3:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 36
+  saveCourseIndex: 52
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x17'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1B'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xB9'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xBA'
+      unk_03: '0x00'
+f_flame4:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 41
+  saveCourseIndex: 53
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x17'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1B'
+  defaultMapPaintIndex: 81
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 81
+      unk_02: '0xBB'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 81
+      unk_02: '0xBC'
+      unk_03: '0x00'
+f_rabbit:
+  unk_10: '0x00'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 42
+  saveCourseIndex: 54
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x60'
+  unk_1C: '0x19'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x18'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 82
+      unk_02: '0xBD'
+      unk_03: '0x00'
+f_kakushi1:
+  unk_10: '0x01'
+  numRooms: 8
+  unk_15: '0x00'
+  titleCardMsgIndex: 37
+  saveCourseIndex: 55
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x4C'
+  unk_1C: '0x0C'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x2F'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 83
+      unk_02: '0xBE'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 84
+      unk_02: '0xBF'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xC0'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xC1'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xC2'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0xC3'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0xC4'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 85
+      unk_02: '0xC5'
+      unk_03: '0x00'
+f_kakushi2:
+  unk_10: '0x00'
+  numRooms: 10
+  unk_15: '0x00'
+  titleCardMsgIndex: 39
+  saveCourseIndex: 56
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x10'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x30'
+  defaultMapPaintIndex: 86
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 86
+      unk_02: '0xC6'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 86
+      unk_02: '0xC7'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 86
+      unk_02: '0xC8'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 86
+      unk_02: '0xC9'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 86
+      unk_02: '0xCA'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 86
+      unk_02: '0xCB'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 86
+      unk_02: '0xCC'
+      unk_03: '0x00'
+    room_index_7:
+      mapPaintIndex: 86
+      unk_02: '0xCD'
+      unk_03: '0x00'
+    room_index_8:
+      mapPaintIndex: 86
+      unk_02: '0xCE'
+      unk_03: '0x00'
+    room_index_9:
+      mapPaintIndex: 86
+      unk_02: '0xCF'
+      unk_03: '0x00'
+f_kakushi3:
+  unk_10: '0x01'
+  numRooms: 13
+  unk_15: '0x00'
+  titleCardMsgIndex: 40
+  saveCourseIndex: 57
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x0E'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x31'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 87
+      unk_02: '0xD0'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xD1'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xD2'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xD3'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xD4'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0xD5'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0xD6'
+      unk_03: '0x00'
+    room_index_7:
+      mapPaintIndex: 255
+      unk_02: '0xD7'
+      unk_03: '0x00'
+    room_index_8:
+      mapPaintIndex: 255
+      unk_02: '0xD8'
+      unk_03: '0x00'
+    room_index_9:
+      mapPaintIndex: 255
+      unk_02: '0xD9'
+      unk_03: '0x00'
+    room_index_10:
+      mapPaintIndex: 255
+      unk_02: '0xDA'
+      unk_03: '0x00'
+    room_index_11:
+      mapPaintIndex: 255
+      unk_02: '0xDB'
+      unk_03: '0x00'
+    room_index_12:
+      mapPaintIndex: 255
+      unk_02: '0xDC'
+      unk_03: '0x00'
+f_kakushi4:
+  unk_10: '0x01'
+  numRooms: 6
+  unk_15: '0x02'
+  titleCardMsgIndex: 38
+  saveCourseIndex: 58
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x65'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x32'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_2:
+      mapPaintIndex: 88
+      unk_02: '0xDD'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 89
+      unk_02: '0xDE'
+      unk_03: '0x00'
+    room_index_4:
+      mapPaintIndex: 90
+      unk_02: '0xDF'
+      unk_03: '0x00'
+    room_index_5:
+      mapPaintIndex: 91
+      unk_02: '0xE0'
+      unk_03: '0x00'
+    room_index_6:
+      mapPaintIndex: 92
+      unk_02: '0xE1'
+      unk_03: '0x00'
+    room_index_7:
+      mapPaintIndex: 93
+      unk_02: '0xE2'
+      unk_03: '0x00'
+f_pirate:
+  unk_10: '0x06'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 59
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1D'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xE3'
+      unk_03: '0x00'
+f_passenger:
+  unk_10: '0x06'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 60
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1D'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xE4'
+      unk_03: '0x00'
+f_trnnpc:
+  unk_10: '0x06'
+  numRooms: 4
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 61
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x1D'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xE5'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xE6'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xE7'
+      unk_03: '0x00'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xE8'
+      unk_03: '0x00'
+tekiya00:
+  unk_10: '0x01'
+  numRooms: 9
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x0B'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x2A'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_7:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_8:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+tekiya01:
+  unk_10: '0x01'
+  numRooms: 7
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6C'
+  unk_1C: '0x0C'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x2B'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+tekiya02:
+  unk_10: '0x01'
+  numRooms: 7
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x0D'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x2C'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+tekiya03:
+  unk_10: '0x01'
+  numRooms: 5
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6C'
+  unk_1C: '0x06'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x2D'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+tekiya04:
+  unk_10: '0x01'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x0E'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x2E'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+tekiya05:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x03'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x10'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+tekiya06:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6C'
+  unk_1C: '0x04'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x11'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+tekiya07:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x05'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x12'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+tekiya08:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x06'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x13'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+tekiya09:
+  unk_10: '0x01'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x07'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x25'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+demo_train:
+  unk_10: '0x00'
+  numRooms: 11
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x20'
+  unk_1C: '0x00'
+  unk_1D: '0x01'
+  unk_1E: '0xFF'
+  unk_1F: '0x00'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_6:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_7:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_8:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_9:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_10:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+e3_train:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 62
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x1A'
+  unk_1D: '0x05'
+  unk_1E: '0xFF'
+  unk_1F: '0x00'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xE9'
+      unk_03: '0x00'
+e3_dungeon:
+  unk_10: '0x01'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 63
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x65'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xEA'
+      unk_03: '0x00'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xEB'
+      unk_03: '0x00'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xEC'
+      unk_03: '0x00'
+e3_boss:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 64
+  unk_18: '0x01'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x74'
+  unk_1C: '0x03'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x10'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xED'
+      unk_03: '0x00'
+e3_bossm:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 65
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x64'
+  unk_1C: '0x0B'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xEE'
+      unk_03: '0x00'
+e3_smount:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 66
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x00'
+  unk_1D: '0x06'
+  unk_1E: '0xFF'
+  unk_1F: '0x00'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xEF'
+      unk_03: '0x00'
+test_hiratsu:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x60'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x00'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_sik:
+  unk_10: '0x01'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_fuj:
+  unk_10: '0x01'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_nit:
+  unk_10: '0x01'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6C'
+  unk_1C: '0x03'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_64:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_mri:
+  unk_10: '0x01'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_morita:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_yamaz:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_sako:
+  unk_10: '0x01'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_kita:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_take:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_suzuki:
+  unk_10: '0x01'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_okane:
+  unk_10: '0x01'
+  numRooms: 6
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_dera:
+  unk_10: '0x01'
+  numRooms: 10
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x6D'
+  unk_1C: '0x01'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_5:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_10:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_11:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_20:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_21:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_hosaka:
+  unk_10: '0x01'
+  numRooms: 3
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x01'
+  unk_1B: '0x24'
+  unk_1C: '0x01'
+  unk_1D: '0x04'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_hosaka_f:
+  unk_10: '0x00'
+  numRooms: 5
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x64'
+  unk_1C: '0x17'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x01'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_2:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_3:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_4:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_kato:
+  unk_10: '0x02'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x28'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x00'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_okane_f:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x6D'
+  unk_1C: '0x00'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x01'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_yamaz_f:
+  unk_10: '0x00'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x6D'
+  unk_1C: '0x00'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x01'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_sako_f:
+  unk_10: '0x00'
+  numRooms: 2
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x6D'
+  unk_1C: '0x10'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x01'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+    room_index_1:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_take_f:
+  unk_10: '0x00'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x6D'
+  unk_1C: '0x00'
+  unk_1D: '0x03'
+  unk_1E: '0xFF'
+  unk_1F: '0x01'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_kiuchi:
+  unk_10: '0x00'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x6D'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x01'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_dera_f:
+  unk_10: '0x00'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x00'
+  unk_1B: '0x6C'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x01'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+test_slope:
+  unk_10: '0x04'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x02'
+  unk_1B: '0x20'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x00'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle01:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x21'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle02:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x29'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle03:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x21'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle04:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x29'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle05:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x29'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle06:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x21'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle07:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x00'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle08:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x08'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle09:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x00'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle10:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x08'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle11:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x00'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'
+battle12:
+  unk_10: '0x05'
+  numRooms: 1
+  unk_15: '0x00'
+  titleCardMsgIndex: 255
+  saveCourseIndex: 255
+  unk_18: '0x00'
+  unk_19: '0x00'
+  unk_1A: '0x03'
+  unk_1B: '0x00'
+  unk_1C: '0x00'
+  unk_1D: '0x00'
+  unk_1E: '0xFF'
+  unk_1F: '0x02'
+  defaultMapPaintIndex: 255
+  roomEntries:
+    room_index_0:
+      mapPaintIndex: 255
+      unk_02: '0xFF'
+      unk_03: '0xFF'

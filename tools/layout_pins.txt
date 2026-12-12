@@ -1,0 +1,5 @@
+# where each program keeps the save states' memory (tools/pin_layout.py): program, snap_data_begin, snap_bss_begin
+st-native 4246e690 424aedc0
+st-native.exe 141e80000 1423a2030
+st-native-rev1 42474690 424b4dc0
+st-native-rev1.exe 141e85000 1423a8030
