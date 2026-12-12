@@ -4,7 +4,7 @@ single-screen view at 16:9, as a player would.  Each segment checks where the ga
 and keeps screenshots, so a run shows what a player would see.
 
     python3 st_playthrough.py [segment ...]      (default: all)
-    out: ~/work/runs/play/<segment>/NN_label.png and a pass / fail line per segment
+    out: $ST_OUT (default $ST_WORK/runs/play, ST_WORK defaults to ~/work)/<segment>/NN_label.png and a pass / fail line per segment
 
 Segments
     opening   new game: title, file screen, name keyboard, the questions, the storybook
@@ -23,7 +23,7 @@ sys.path.insert(0, os.path.dirname(__file__))
 from st_boot import save_args, checkpoint  # noqa: E402
 from st_ctl import ST, Died  # noqa: E402
 
-OUT = os.path.expanduser("~/work/runs/play")
+OUT = os.environ.get("ST_OUT", os.path.join(os.environ.get("ST_WORK", os.path.expanduser("~/work")), "runs/play"))
 
 
 class Seg:

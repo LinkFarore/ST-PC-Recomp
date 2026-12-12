@@ -2,7 +2,7 @@
 
 ## v0.9.0: first public release
 
-The whole game, start to finish, on one screen and on buttons (Windows; Linux by building it).
+Spirit Tracks on one screen and on buttons (Windows; Linux by building it).
 
 - **Native recompilation** of every ARM9 function of Spirit Tracks (USA), Rev 0 and Rev 1:
   `st-native.exe` plays Rev 0 and starts `st-native-rev1.exe` for a Rev 1 dump.
@@ -22,5 +22,6 @@ The whole game, start to finish, on one screen and on buttons (Windows; Linux by
   the keyboard or the controller in use.
 - Widescreen 3D, high-resolution 3D on the graphics card, texture filters (Smooth, xBR, HQx),
   frame rates above 60 with in-between pictures, music and sound volume, rumble, text speed,
-  rebindable keys and buttons, ten save-state slots that keep loading after updates, an updater
+  rebindable keys and buttons, ten save-state slots (states keep loading in later
+  versions unless an update changes the game's core; its notes will say so), an updater
   and a self-test.

@@ -112,6 +112,10 @@ is [docs/RUNTIME.md](docs/RUNTIME.md) and [docs/single-screen-design.md](docs/si
   they haven't been checked one by one yet.
 - The opening's night scene shows a tree appear at the right edge in widescreen (the DS does the
   same at its own edge).
+- In Malladus's last fight the picture is the DS's two views stacked (a close shot of him above,
+  the arena below), as on the DS.
+- Every area and boss loads and plays in testing, but not every boss has been beaten and the game
+  hasn't been played from start to finish on this version yet. Reports are welcome.
 
 ## Legal
 

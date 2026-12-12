@@ -6,22 +6,23 @@
 Rooms come from the player's own extracted ROM (Map/<scene>/mapNN.bin); scene numbers from the decomp's Course.hpp.
 A command that takes over two minutes counts as a hang (the run is killed and the sweep goes on)."""
 import sys, os, re, json, time, threading, glob
-sys.path.insert(0, os.path.expanduser("~/work/st-recomp/tools/harness"))
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+WORK = os.environ.get("ST_WORK", os.path.expanduser("~/work"))   # zeldaret/st checkout in $WORK/st, a dsd extract in $WORK/rev0/extract
 from st_playthrough import Seg, save_args
 from st_ctl import Died
 SAVE = os.environ.get("SW_SAVE", "chip_s46")
-OUT = os.environ.get("SW_OUT", os.path.expanduser("~/work/runs/sweep")); os.makedirs(OUT, exist_ok=True)
+OUT = os.environ.get("SW_OUT", os.path.join(WORK, "runs/sweep")); os.makedirs(OUT, exist_ok=True)
 RES = OUT + "/results.json"
 names = {}
-for l in open(os.path.expanduser("~/work/st/include/Course/Course.hpp")):
+for l in open(os.path.join(WORK, "st/include/Course/Course.hpp")):
     m = re.search(r"/\*\s*(\d+) \*/ SceneIndex_(\w+)\s*=", l)
     if m: names[m.group(2)] = int(m.group(1))
 alias = {"d_snow": "d_snow26", "d_water": "d_water27"}
 todo = []
-for d in sorted(os.listdir(os.path.expanduser("~/work/rev0/extract/files/Map"))):
+for d in sorted(os.listdir(os.path.join(WORK, "rev0/extract/files/Map"))):
     n = alias.get(d, d)
     if n not in names or d.startswith(("test_", "e3_", "battle", "demo_")): continue
-    rooms = sorted({int(f[3:5]) for f in os.listdir(os.path.expanduser(f"~/work/rev0/extract/files/Map/{d}")) if re.match(r"map\d\d", f)})
+    rooms = sorted({int(f[3:5]) for f in os.listdir(os.path.join(WORK, "rev0/extract/files/Map", d)) if re.match(r"map\d\d", f)})
     for r in rooms: todo.append((d, names[n], r))
 only = os.environ.get("SW_ONLY")
 if only: todo = [t for t in todo if t[0].startswith(tuple(only.split(",")))]
@@ -75,7 +76,7 @@ for (d, sc, rm) in todo:
     except Died as e:
         out["ok"] = False; out["died"] = "hang" if getattr(R, "hung", False) else "crash"
         try:
-            logf = glob.glob(os.path.expanduser(f"~/work/runs/play/sweep_{SAVE}/run.log"))[0]
+            logf = glob.glob(os.path.join(WORK, f"runs/play/sweep_{SAVE}/run.log"))[0]
             out["log"] = open(logf, errors="replace").read()[-1500:]
         except Exception: pass
         R.s.close(); R = None

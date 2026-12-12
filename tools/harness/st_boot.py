@@ -18,7 +18,7 @@ def warp(st, scene, room=255, spawn=0, settle=400):
     st.cmd("state load 1"); st.cmd(f"stwarp {scene} {room} {spawn}")
     st.tap(128, 120); st.run(150); st.tap(128, 88); st.run(settle)
 
-SAVES = "/root/work/saves"
+SAVES = os.environ.get("ST_SAVES", os.path.join(os.environ.get("ST_WORK", os.path.expanduser("~/work")), "saves"))
 
 def save_args(label):
     """--save arguments for a test save (a fresh copy, so runs don't change the original)."""

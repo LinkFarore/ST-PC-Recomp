@@ -12,11 +12,13 @@ import os
 import subprocess
 from pathlib import Path
 
-HOME = Path.home() / "work"
+# Where your own files are: ST_WORK (default ~/work) holds roms/, bios/, saves/ and runs/; ST_ROM, ST_BIOS7,
+# ST_BIOS9 and ST_PORT name single files instead.
+HOME = Path(os.environ.get("ST_WORK", str(Path.home() / "work")))
 ROM = os.environ.get("ST_ROM", str(HOME / "roms/st_usa.nds"))   # Rev 0 (the decomp's base ROM); Rev 1: roms/st_usa_rev1.nds
 B7 = os.environ.get("ST_BIOS7", str(HOME / "bios/bios7.bin"))
 B9 = os.environ.get("ST_BIOS9", str(HOME / "bios/bios9.bin"))
-PORT = os.environ.get("ST_PORT", str(HOME / "st-recomp/build/native/st-native"))
+PORT = os.environ.get("ST_PORT", str(Path(__file__).resolve().parents[2] / "build/native/st-native"))
 
 
 class Died(Exception):
