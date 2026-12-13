@@ -19,7 +19,7 @@ VER=$(tr -d ' \r\n' < "$HERE/VERSION"); IFS=. read -r VA VB VC <<< "$VER"
 ROM=${ST_ROM:-$HERE/build/rom.nds}
 ICON=; if [ -f "$ROM" ] && python3 "$HERE/tools/make_icon.py" "$ROM" "$HERE/build/$OUT/ph.ico" >/dev/null; then ICON=-DPH_ICON; fi
 x86_64-w64-mingw32-windres $ICON -DGAME_ST -DPH_VA=$VA -DPH_VB=$VB -DPH_VC=${VC:-0} -DPH_VSTR='\"'$VER'\"' \
-    -I "$HERE/build/$OUT" -I "$HERE/runtime/include" "$HERE/runtime/win/ph.rc" -O coff -o "$HERE/build/$OUT/ph_res.o"
+    -I "$HERE/build/$OUT" -I "$HERE/runtime/include" -I "$HERE/runtime/win" "$HERE/runtime/win/ph.rc" -O coff -o "$HERE/build/$OUT/ph_res.o"
 cat > "$HERE/build/$OUT/Makefile" <<MK
 CC := x86_64-w64-mingw32-gcc-posix
 GEN := $HERE/$GENDIR
@@ -40,6 +40,8 @@ pin.o: pin.c
 pin.c:
 	printf '' > \$@
 MK
+# the version is compiled into update.c only through a flag, which make does not track: always rebuild it
+rm -f "$HERE/build/$OUT/rt_update.o"
 make -C "$HERE/build/$OUT" -j"$(nproc)" -s
 python3 "$HERE/tools/pin_layout.py" "$HERE/build/$OUT" "$EXE" map   # (pin.o last: the save states' memory stays put)
 cp "$UCDLL/unicorn.dll" "$SDL/bin/SDL2.dll" "$HERE/build/$OUT/"

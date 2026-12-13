@@ -46,6 +46,8 @@ pin.o: pin.c
 pin.c:
 	printf '' > \$@
 EOF
+# the version is compiled into update.c only through a flag, which make does not track: always rebuild it
+rm -f "$HERE/build/$OUT/rt_update.o"
 make -C "$HERE/build/$OUT" -j"$(nproc)" -s
 python3 "$HERE/tools/pin_layout.py" "$HERE/build/$OUT" "$EXE" nm   # (pin.o last: the save states' memory stays put)
 echo "built $HERE/build/$OUT/$EXE"

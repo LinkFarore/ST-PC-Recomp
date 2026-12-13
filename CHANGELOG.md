@@ -1,5 +1,15 @@
 # Changelog
 
+## v0.9.1: folder names in any language
+
+- **Folders named in any language.** The Windows programs now use UTF-8 for file names (Windows 10
+  version 1903 or later), so the game, BIOS, saves, save states, screenshots and the self-test work
+  from a folder with letters outside your PC's language setting (for example Chinese, Russian or
+  Japanese on an English Windows, or names mixing them). Before, the program couldn't see the game
+  files next to it there and asked for them. If you keep your game files in a folder with accented
+  letters away from the program, it may ask for them once after updating. Save states from 0.9.0
+  still load.
+
 ## v0.9.0: first public release
 
 Spirit Tracks on one screen and on buttons (Windows; Linux by building it).
