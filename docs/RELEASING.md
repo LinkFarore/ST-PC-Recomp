@@ -38,8 +38,8 @@ there before building.
    ./build.sh <zeldaret/st root> && python3 tools/harness/st_playthrough.py
    ./build.sh <Rev 1 root>                                    # (config/usa1 from tools/rev1/config-usa1)
    ST_PORT=build/native-rev1/st-native-rev1 ST_ROM=<Rev 1 .nds> python3 tools/harness/st_playthrough.py
-   ST_ROM=<Rev 0 .nds> ./build_win.sh <zeldaret/st root> <unicorn include> <unicorn.dll dir> <SDL2 mingw dir>
-   ST_ROM=<Rev 1 .nds> ./build_win.sh <Rev 1 root> <unicorn include> <unicorn.dll dir> <SDL2 mingw dir>
+   ST_ROM=<Rev 0 .nds> ./build_win.sh <zeldaret/st root> <SDL2 mingw dir>
+   ST_ROM=<Rev 1 .nds> ./build_win.sh <Rev 1 root> <SDL2 mingw dir>
    ST_PORT=<wine wrapper> python3 tools/harness/st_playthrough.py
    ```
    and run the Windows exe's self-test (`st-native.exe --selftest`) under Wine or Windows, with a

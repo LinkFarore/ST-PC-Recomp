@@ -17,7 +17,7 @@ and should never be shared.
 | Recompiler: all 24,608 ARM9 functions, ARM + Thumb → C | done, verified against an ARM946 CPU emulator (Unicorn) on 5,000 random functions |
 | Boot: crt0, decompression, autoload, ITCM/DTCM | working |
 | Guest threads (NitroSDK OS) as host coroutines, IRQ preemption | working (ucontext on Linux, Fibers on Windows) |
-| ARM7 (sound/touch/power/RTC/firmware) | the real ARM7 code runs on an embedded Unicorn CPU; peripherals emulated |
+| ARM7 (sound/touch/power/RTC/firmware) | the real ARM7 code runs on the port's own ARM interpreter (`armcore.c`, ARMv4T); peripherals emulated |
 | Card ROM reads, DMA, timers, IPC | working |
 | Save memory (512 KiB flash) | working, persisted to a file with `--save` |
 | 2D engines (both screens) | working: text/affine/bitmap BGs, sprites, windows, blending, brightness |
@@ -52,7 +52,8 @@ runtime/           native runtime (C)
   src/io9.c        ARM9 I/O registers, divider/sqrt, IRQ registers
   src/dmatimer.c   DMA + timers for both CPUs
   src/ipc_card.c   IPC sync/FIFO, game card protocol, save EEPROM
-  src/arm7.c       ARM7 on Unicorn + its peripherals (SPI, RTC, firmware, power)
+  src/arm7.c       ARM7 on the interpreter + its peripherals (SPI, RTC, firmware, power)
+  src/armcore.c    the ARM interpreter (ARMv4T for the ARM7, ARMv5TE for the ARM9 fallback)
   src/hle9.c       BIOS SWIs, CP15, PSR access, IRQ entry
   src/threads.c    guest threads as ucontext fibers
   src/sched.c      timing: scanlines, VBlank, timers, ARM7 time slices
@@ -79,7 +80,7 @@ tools/
   montage.py       side-by-side PNG strips of dumped frames
   armdis.py        disassemble guest code from the extracted binaries
 tests/
-  difftest.py      differential tester: recompiled C vs. Unicorn ARM946
+  difftest.py      differential tester: recompiled C vs. Unicorn ARM946 (a test tool only: pip install unicorn)
   tracecmp.py      finds the first diverging instruction between the two
   testrt.c         runtime used by the tests
 build.sh           build on Linux / WSL
@@ -91,9 +92,8 @@ build_win.sh       cross-compile the Windows .exe with MinGW-w64
 1. Clone and build the decomp once for USA (it extracts your ROM):
    `python tools/configure.py usa && ninja` inside the zeldaret/ph checkout,
    with `extract/baserom_ph_usa.nds` in place.
-2. `pip install pyyaml unicorn capstone numpy`, and get the Unicorn 2.1.4
-   headers (`include/unicorn/*.h` from its GitHub repository).
-3. `./build.sh /path/to/ph /path/to/unicorn/include`
+2. `pip install pyyaml` (and `unicorn capstone numpy` for the tests in `tests/`).
+3. `./build.sh /path/to/decomp`
 4. Run headless and dump frames:
    ```
    build/native/ph-native rom.nds bios7.bin --bios9 bios9.bin --frames 900 \
@@ -711,12 +711,56 @@ per band; pictures are identical. To check a Windows build:
 `x86_64-w64-mingw32-objdump -dr build/win/rt_gpu2d.o | grep -c __emutls` should
 print 0.
 
+## The ARM interpreter (`armcore.c`)
+
+The port's own interpreter for ARM and Thumb code, written from the ARM architecture's rules
+(GBATEK, the ARM ARM). It runs on the runtime's `Cpu` record, with memory through six bus
+functions and hooks for SWIs, coprocessor instructions, PSR writes, undefined instructions and
+jumps. `v5` picks the ARM946's rules (the ARM9 fallback) or the ARM7TDMI's (the ARM7): loads
+into the PC switching state, misaligned halfword loads, LDM / STM with the base in the list,
+empty register lists, the DSP instructions. A Thumb BL pair is one step, as QEMU counts it.
+
+Checked against Unicorn (0.9.2): with `PH_A7LOG=FILE` the ARM7 writes its instruction count,
+registers and (every 64th slice) a checksum of its RAM after every slice; the 16 harness
+segments, run once on each, gave identical logs (26.6 million slices), and the segments ran
+8-21% faster. The ARM9 side: DS Protect's functions give the same results, and
+`PH_INTERP=ovl PH_HLEFILE=recomp/hle_st.txt` runs every overlay function reached through the
+dispatcher (and everything it calls) on the interpreter, keeping the hooked functions native:
+the segments that pass that way with Unicorn pass with ours (four stop on a limit of that test
+mode itself, with either), about three times faster.
+
+`PH_A7TIME=1` prints the ARM7's share of the run time every 1,800 frames (2026-12-15, Aboda,
+walking, harness speed: 7-8% of the time, about 85 million ARM7 instructions a second).
+
+## The ARM7's compiled blocks (`recomp/arm7gen.py`, `gen/arm7_blocks*.c`)
+
+The ARM7 program (the ROM's `arm7.bin`, the same in Rev 0 and Rev 1) is compiled at build time into
+blocks: stretches of code from a place a jump reaches to the next instruction that may jump. Each
+instruction of a block is run by the interpreter's own code (`runtime/include/armcore_impl.h`,
+shared with `armcore.c`) with the instruction word as a constant, so the compiler keeps only what that
+instruction does; reads of RAM go straight to memory. `arm7.c` runs a block where one starts at the PC,
+fits in what is left of the slice, and still has the bytes it was compiled from (checked against
+memory before it first runs, and again after a write over any block's bytes, or a state load);
+everything else (the BIOS, which is the player's own file, code no test reached, a slice's last few
+instructions) runs on the interpreter until a jump lands on a block. So the ARM7 runs the same
+instructions, the same number in each slice: with `PH_A7LOG` the 16 harness segments give the same
+file with and without blocks (`PH_A7BLOCKS=0` turns them off).
+
+Which code: `recomp/arm7_bki.txt` (block starts and lengths, addresses only) comes from test runs
+with `PH_A7PROF=FILE` (every ARM7 instruction run, and every jump target; runs add to one file)
+through `tools/arm7prof.py`; `recomp/arm7_layout_bki.txt` says where the program's parts sit in memory
+once it has started (found by comparing its memory with `arm7.bin`). A game without a list (Phantom
+Hourglass, for now) gets an empty table and the interpreter alone. 2026-12-15, Aboda: 89% of the ARM7's
+instructions ran in blocks, 153 million a second against the interpreter's 88; the ARM7's share of the
+run time went from 7.3% to 4.4%. The blocks are written 400 to a file so the build compiles them side
+by side.
+
 ## Fallback for code the recompiler missed
 
 A call or jump to an address with no recompiled function (code the static scan
 missed, a computed jump into the middle of a function, code built at run time) no
 longer stops the game: `runtime/src/interp9.c` runs it on an ARM946 interpreter
-(Unicorn) until it returns to the caller. When the interpreted code reaches the start
+(the port's own `armcore.c`; Unicorn up to 0.9.1) until it returns to the caller. When the interpreted code reaches the start
 of a recompiled function, that function runs natively and the interpreter carries on
 at the return address; SWIs go to the runtime's own; time moves on every 50,000
 instructions, so wait loops see their interrupts. Each address is logged once
@@ -754,12 +798,12 @@ part of the console:
   so a state's host addresses mean the same thing in the next run of the same build.
   The stack protector is off: its canary changes every run and the copied stacks
   hold the old one. The few host pointers in the copied memory that belong to the
-  run (Unicorn's handle, the ROM, the dialogue rules, the dispatch chains) are
+  run (the ROM, the dialogue rules, the dispatch chains) are
   registered with `state_keep` and keep this run's values. Each file names the build
   (marker and function addresses, sizes); another build's files are refused. If the
   arena's range is taken, states fall back to lasting only for the run.
-* The ARM7 runs on Unicorn: its registers are saved with `uc_context_save` (the
-  context's bytes go in the file); its memory is the runtime's own arrays.
+* The ARM7 runs on the port's interpreter: its registers are part of the copied memory and
+  are also written to the file as a context; its memory is the runtime's own arrays.
 * Loading runs on a spare stack, copies everything back and long-jumps into the
   thread that saved, which returns from the save call a second time. A state isn't
   taken or loaded while the game is writing its save.

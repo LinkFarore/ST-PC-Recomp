@@ -1,5 +1,85 @@
 # Changelog
 
+## v0.9.2: our own ARM processor, Phantom Zelda's switches, and a Linux download
+
+**Save states made by 0.9.0 and 0.9.1 won't load in this version** (the engine underneath changed). Your
+game's own save (the file you continue from) carries over as always: save in the game before updating.
+From this version on, the part of the program that keeps states loading in later versions also holds
+its constant tables in place (before, a later build could move them and a state could then crash on
+loading instead of being refused).
+
+- **A Linux download.** Alongside the Windows zip there is now a Linux zip (64-bit, glibc 2.38 or newer:
+  Ubuntu 24.04, Fedora 39, Debian 13, Arch or later; SDL2 installed). On Linux the game now asks for a
+  missing ROM or BIOS file with the desktop's own file chooser (zenity or kdialog) and shows its messages
+  in a window, as on Windows.
+- **No more Unicorn: the port runs the DS's second processor itself.** The DS's ARM7 (sound,
+  touch screen, clock, firmware) and the rare game code the translator never saw now run on the
+  port's own ARM interpreter instead of the Unicorn library. It was checked against Unicorn
+  through every test segment, slice by slice, with identical results, and the test segments
+  ran 8-21% faster. `unicorn.dll` (9.6 MB) is no longer part of the
+  download; an updated install removes the old one when it starts.
+- **The DS's second processor is now compiled too.** The ARM7's program is turned into native code when
+  the game is built (most of what it runs: 89% of its instructions in a test walk), and its share of the
+  game's time drops from about 7% to about 4%. It runs exactly what the interpreter would, checked
+  through every test segment slice by slice; code it hasn't seen still runs on the interpreter.
+- **Phantom Zelda, Default move:** a press of the Zelda key now starts drawing her path: steer with the
+  stick, and letting go of the stick sends her along it while the stick walks Link again. Before, the key
+  had to be held while steering, which a controller can't do (the key is D-pad up, under the stick's
+  thumb), and a press only showed her, so the stick then took the view back to Link. Holding the key and
+  steering still works. Link no longer walks while her path is being drawn.
+- **Phantom Zelda, Action:** pressing Action while Zelda had the stick still did Link's Action (a tap at
+  whatever Link's prompt was on, or in front of him), and the game handed the view back to Link moments later.
+  While Zelda has the stick, Action is hers only (Warp, Light, Grab, Hit), and Link's buttons wait.
+- **Phantom Zelda strikes crystal switches.** On the DS a path drawn from her and ended on a crystal
+  switch sends her to strike it. Now, with a switch in view, "Hit" shows over it: Action (Free move) draws
+  that line, and in Default move her path shows "Hit" as it reaches the switch and letting go sends her.
+  So far for the plain Phantom (the sword); other kinds of Phantom and other things her line can end on
+  (enemies, for one) will follow once each is checked in the game.
+- **Phantom Zelda after a stair:** on a new floor the port lost track of which kind of Phantom she was in,
+  so Warp, Light and the new Hit were missing on that floor. The kind is now kept with her.
+- **Link's buttons beside Phantom Zelda:** with her standing next to Link, Action (and the sword or a roll
+  toward her) could put the port's touch on her, and a touch on her hands the game to her: control went to
+  Zelda. Link's taps and strokes now keep off her (Action with nothing to act on does nothing there; the
+  swing starts from Link's side; the roll's taps go past her).
+- **Flat 3D sprites in two-screen scenes:** the game reads the 3D hardware's combined camera matrix back
+  for its billboards (sprites that always face the camera); the port answered with its own widened view,
+  so the widening was applied twice. It now answers what the DS would (from Phantom Hourglass, where it
+  showed as flat discs instead of bombs).
+- **The round iris at stairs and doors** no longer ends with black side bars for a few frames as it
+  opens: the hole is followed over the whole wide picture until it passes the corners.
+- **Building on Windows from source** (`BUILD-WINDOWS.ps1`) stopped at "The translator failed." since the
+  ARM7 compile: the script now copies the profile tool the translator needs.
+- **Letting go of a block:** Action, roll or the sword let go by touching the ground beside Link, as the DS
+  does; that touch could land on the block's own arrow (moving it again) or on a wall (leaving Link
+  holding it). It now picks a free square beside him, away from the block, and tries the next if he still
+  holds on; pressed while the block slides, it waits for the slide to end.
+- **Tower of Spirits' two-ringed doors:** "Grab" on a ring for Link, and for Zelda a "Grab" marker on the
+  other ring (Action, as for Warp and Light); with both holding, the door opens.
+- **Tears of Light and small keys under your hearts.** The DS keeps them in the map screen's corners,
+  which in the corner map were only smudges; they now sit in a row under the hearts.
+- **"Do you want to go back to the entrance?"** in the Tower's lobby: the gold ring jumped about and sat
+  on the question's words instead of Yes / No. In scenes with 3D on both screens the answers were found
+  on every other frame only, and the ring was placed by the wrong picture; it now stays on the answer.
+- **Spirit Tracks now looks for updates when it starts** (Settings > "Look for updates at start"
+  was on, but only Phantom Hourglass acted on it), and clears the files an update leaves behind.
+- **3D quality no longer drops on fast graphics cards.** The automatic step-down of the 3D resolution
+  read time spent waiting on the card as slowness; it now steps down only when frames are really late.
+- **Nintendo-style button prompts** for Switch Pro Controllers and Joy-Cons (chosen automatically, or
+  Settings > Controls > Button prompts > Nintendo), and **Settings > Controls > Switch pad layout**:
+  "Nintendo style" puts Action on the right button and Roll / Back on the bottom one, as on a Switch.
+- **Train cannon:** a shot at a creature drawn behind one of the train's touch-screen buttons (Route,
+  Menu, the gear lever, the whistle, the track switch) pressed that button instead (Route opened the
+  rail map mid-ride). The cannon now aims at a part of the creature that shows, as you would with the
+  stylus.
+- **Action while walking:** pressing Action on a prompt while still pushing the stick often did nothing
+  (a rock showing "Lift" wasn't lifted, a carried one wasn't thrown). Link now stops, does it, and the
+  stick takes him again once it's done (let go and push again to change your mind).
+- **Throws** now go as far as the stylus throws them on the DS (they fell about a fifth short sideways).
+- **Screenshots** (F12) are named `st-<date>.png`; they were named `ph-...` like Phantom Hourglass's.
+- **Goron Target Range:** the cannon's marker no longer aims at signs with a Goron's face (they cost 30
+  points each). A test run had 8 fewer penalties and scored 980 instead of 730. Boards that turn round
+  can still turn to their Goron side while the ball is in the air; that's next.
+
 ## v0.9.1: folder names in any language
 
 - **Folders named in any language.** The Windows programs now use UTF-8 for file names (Windows 10

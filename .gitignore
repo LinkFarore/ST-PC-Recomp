@@ -13,7 +13,7 @@ build/
 # tools/ref build output
 tools/ref/ref
 __pycache__/
-# player_build.sh: downloads (decomp, Unicorn, SDL) and the finished build
+# player_build.sh: downloads (decomp, SDL) and the finished build
 /third_party/
 dist/
 settings.ini

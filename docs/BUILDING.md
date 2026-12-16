@@ -16,7 +16,7 @@ plays in the released program, but building needs the clean dump.
 2. Put your dump next to the repository folder (or in a `roms` folder beside it), or let the
    script ask you where it is.
 3. Double-click `BUILD-WINDOWS.bat`. It checks the ROM, downloads the tools it needs into
-   `C:\STBuild` (portable Python, the WinLibs GCC compiler, SDL, Unicorn, the decomp's layout
+   `C:\STBuild` (portable Python, the WinLibs GCC compiler, SDL, the decomp's layout
    files and its `dsd` extractor; nothing is installed and nothing changes outside that folder),
    translates the game's code to C and compiles `dist\st-native-win\` (`st-native.exe` for Rev 0,
    `st-native-rev1.exe` for Rev 1). The first run downloads about 400 MB and takes a while; later
@@ -35,15 +35,13 @@ To start over: `BUILD-WINDOWS.bat -Clean`. Another work folder: `BUILD-WINDOWS.b
 ```
 
 It asks before installing missing packages (git, python3-yaml, gcc, make, ninja-build,
-libsdl2-dev) and installs Unicorn with pip. The program is in `dist/st-native-linux/`.
+libsdl2-dev). The program is in `dist/st-native-linux/`.
 
 ## What's downloaded
 
 - the zeldaret/st decomp at the commit the translator was tested with (symbols and section
   layout, no game code); a Rev 1 dump uses `tools/rev1/config-usa1` from this repository instead,
 - dsd v0.12.0 (extracts the ROM's files for the translator),
-- Unicorn 2.1.4 (the DS's ARM7 processor is still emulated; the official Python wheel provides
-  the Windows DLL),
 - SDL 2.32 (window, sound, controllers),
 - Ubuntu packages if missing: git, python3-yaml, gcc, make, ninja-build, mingw-w64,
   libsdl2-dev,
@@ -54,9 +52,9 @@ decomp's `extract/` folder only for the translation and removed afterwards.
 
 ## Development builds
 
-`./build.sh <decomp root> <unicorn include dir>` builds `build/native/st-native` (Rev 0) or
+`./build.sh <decomp root>` builds `build/native/st-native` (Rev 0) or
 `build/native-rev1/st-native-rev1` (Rev 1, from the root `tools/rev1` makes);
-`ST_ROM=<dump> ./build_win.sh <root> <unicorn include> <unicorn.dll dir> <SDL2 mingw dir>`
+`ST_ROM=<dump> ./build_win.sh <root> <SDL2 mingw dir>`
 cross-compiles the Windows program. Both end with `tools/pin_layout.py`, which pads the program
 so save states keep loading in later builds (see `tools/layout_pins.txt`). The checks run before
 a release are in [RELEASING.md](RELEASING.md).

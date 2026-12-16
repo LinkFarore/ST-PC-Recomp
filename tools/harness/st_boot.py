@@ -23,7 +23,8 @@ SAVES = os.environ.get("ST_SAVES", os.path.join(os.environ.get("ST_WORK", os.pat
 def save_args(label):
     """--save arguments for a test save (a fresh copy, so runs don't change the original)."""
     import shutil
-    dst = f"/tmp/st_{label}.sav"; shutil.copy(f"{SAVES}/{label}.sav", dst)
+    import os
+    dst = f"{os.environ.get('ST_TMPDIR', '/tmp')}/st_{label}.sav"; shutil.copy(f"{SAVES}/{label}.sav", dst)   # (ST_TMPDIR: runs side by side)
     return ("--save", dst)
 
 def continue_file(st, shots=None):

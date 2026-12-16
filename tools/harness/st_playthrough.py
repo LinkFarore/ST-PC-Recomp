@@ -360,6 +360,14 @@ def seg_zelda():
     z1 = zelda(); st.run(30); z2 = zelda()
     s.check(abs(z1[2] - z0[2]) > 1.0, "she walked where it pointed (%.2f -> %.2f)" % (z0[2], z1[2]))
     s.check(abs(z2[2] - z1[2]) < 0.1, "let go: she stops")
+    # (playtest: "Pressing A still seems to switch back to Link when playing as phantom Zelda": Link's own Action, a tap at
+    # his target or in front of him, still ran while she had the stick, and the game gave the view back to him about 14
+    # frames later; the port then took it back for her, so a look once afterwards saw nothing wrong: watch every frame)
+    st.cmd("assist action 1"); seen = ""
+    for _ in range(40):
+        st.run(1); seen += zl()[3] + zl()[4] + " "
+    st.cmd("assist action 0"); st.run(20)
+    s.check(seen.split() == ["11"] * 40, "Action while she has the stick: the stick and the view stay hers, every frame")
     st.cmd("assist walk_x 1"); st.run(50); z5 = zelda()   # no drawn path: the stick turns her as it does Link
     s.check(abs(z5[0] - z2[0]) > 1.0 and abs(z5[2] - z2[2]) < 0.6, "she turns with the stick (%.2f -> %.2f across)" % (z2[0], z5[0]))
     st.cmd("assist walk_x 0"); st.run(20)
@@ -402,10 +410,184 @@ def seg_zelda():
     st.cmd("assist walk_y 0"); st.run(20)
     s.check(math.hypot(l1[0] - l0[0], l1[2] - l0[2]) > 0.8, "Link walks with the stick (%.2f)" % math.hypot(l1[0] - l0[0], l1[2] - l0[2]))
     s.check(math.hypot(z1[0] - z0[0], z1[2] - z0[2]) > 0.8, "and at the same time she walks her path (%.2f)" % math.hypot(z1[0] - z0[0], z1[2] - z0[2]))
+    # Default move by one input at a time (a pad's Zelda key is D-pad up, under the stick's thumb): a press arms her path,
+    # the stick draws it while Link stands, letting go of the stick sends her and gives the stick back to Link
+    st.run(120)
+    s.press("partner", after=10)
+    s.check(zl()[3] == "4", "a press of the Zelda key arms her path")
+    z0 = zelda(); l0 = obj(LINK)
+    st.cmd("assist walk_x -1"); st.run(40)
+    s.check(zl()[3] == "5", "the stick draws it")
+    l1 = obj(LINK)
+    s.check(math.hypot(l1[0] - l0[0], l1[2] - l0[2]) < 0.2, "Link stands while it is drawn (%.2f)" % math.hypot(l1[0] - l0[0], l1[2] - l0[2]))
+    s.shot("armed")
+    st.cmd("assist walk_x 0"); st.run(60)
+    z1 = zelda()
+    s.check(zl()[3] == "2", "let go of the stick: the stick is Link's again")
+    s.check(math.hypot(z1[0] - z0[0], z1[2] - z0[2]) > 0.8, "and she walks what was drawn (%.2f)" % math.hypot(z1[0] - z0[0], z1[2] - z0[2]))
     st.cmd("zeldamove 0")
+    # the two-ringed door by the stairs (DRTW, a half each at x -1 / +1, z 0.5): Link grabs one ring, Zelda's line the other
+    D = [int(m, 16) for m in re.findall(r"obj:DRTW ([0-9a-f]{8})", st.cmd("near 80"))]
+    def door(): return [int(st.cmd(f"peek {d + 0x16:x} 2").split()[1][:2], 16) for d in D]
+    if len(D) == 2 and door() == [0, 0]:
+        put(1.4, 3.2); st.run(10); s.stick(0, -1, 12)
+        s.check(re.search(r"prompt Grab", st.cmd("targets")) is not None, "the door's ring: Grab")
+        s.press("action", after=80)
+        s.check(sorted(door()) == [0, 1], "Action: Link holds the ring (%s)" % door())
+        zp = st.peek32(LAND + 0x328); st.cmd(f"poke {zp:x} {le(-1.6)}{le(0)}{le(3.0)}"); st.run(20)
+        s.press("partner", after=30)
+        s.check(re.search(r"prompt Grab", st.cmd("targets")) is not None, "Zelda: Grab over the other ring")
+        s.shot("ring")
+        s.press("action", after=160)
+        s.check(min(door()) >= 2, "she takes the other ring and the door opens (%s)" % door())
+    else:
+        s.check(len(D) == 2, "the two-ringed door is on the floor (%d halves, %s)" % (len(D), door() if len(D) == 2 else "-"))
     s.close()
     return s
 
+
+def seg_switch():
+    """Phantom Zelda strikes a crystal switch (Tower floor 1, the late save: its Phantom struck from behind, Zelda in it).
+    On the DS a path drawn from her swirl and ended on the switch sends her to strike it. Free move: "Hit" over it, and
+    Action draws that line; Default move: her path drawn with the stick shows "Hit" as it reaches the switch, and letting
+    go sends her. Then up the stairs she comes along, still a Phantom (floor 2 has no actor for her; the port keeps the kind)"""
+    import math, struct
+    s = Seg("switch", save_args("chip_s46"))
+    st = s.st
+    LINK = 0x027E05CC; LAND = 0x027E0478
+    def le(v): return struct.pack("<i", int(round(v * 4096))).hex()
+    def put(x, z, y=0.0): st.cmd(f"poke {LINK:x} {le(x)}{le(y)}{le(z)}")
+    def obj(a): return [v / 4096 for v in struct.unpack_from("<3i", bytes.fromhex(st.cmd(f"peek {a:x} 12").split()[1]), 0)]
+    def zl(): t = st.cmd("targets"); i = t.index(" zl ") + 4; return t[i:i + 5]
+    def swst(a): return int(st.cmd(f"peek {a + 0x16:x} 2").split()[1][:2], 16)
+    def hit(): return re.search(r"prompt Hit", st.cmd("targets")) is not None
+    s.to_file_list()
+    s.check(s.until(lambda: s.mode() == 2, "action", tries=8, after=150), "continue file 1")
+    s.wait(lambda: s.ui() == 1, 900); st.run(300)
+    st.cmd("stgoto 19 0 0")
+    for k in range(30):
+        st.run(20)
+        if "scene 19 room 0" in st.cmd("where"): break
+    st.run(200)
+    for m in re.finditer(r"act:SZKU [0-9a-f]+ d[\d.]+ \(([^)]*)\)", st.cmd("near 900")):   # the floor's tears
+        x, y, z = map(float, m.group(1).split()); put(x, z, y); st.run(30)
+        for _ in range(12): s.key("A", after=20)
+    st.run(120)
+    m = re.search(r"act:PHTM ([0-9a-f]{8})", st.cmd("near 900"))
+    s.check(m is not None, "a Phantom on floor 1")
+    if not m:
+        s.close(); return s
+    P = int(m.group(1), 16)
+    for attempt in range(3):   # (struck from behind: stunned, then Action sends Zelda in)
+        for _ in range(12):
+            b = bytes.fromhex(st.cmd(f"peek {P:x} 44").split()[1])
+            x, y, z = [v / 4096 for v in struct.unpack_from("<3i", b, 4)]; ang = struct.unpack_from("<H", b, 0x28)[0]; a = ang / 65536 * 2 * math.pi
+            put(x - math.sin(a) * 1.2, z - math.cos(a) * 1.2, y); st.cmd(f"poke {LINK + 0x30:x} {struct.pack('<H', ang).hex()}"); st.run(1)
+        s.press("slash", hold=1, after=232); s.press("action", after=320)
+        for _ in range(10): s.key("A", after=20)
+        st.run(60)
+        if "zk PHTM/" in st.cmd("targets"): break
+    s.check("zk PHTM/" in st.cmd("targets"), "Zelda is in the Phantom")
+    sw = [int(a, 16) for a in re.findall(r"obj:SWHT ([0-9a-f]{8})", st.cmd("near 900"))]
+    sw = [a for a in sw if swst(a) == 0]
+    s.check(len(sw) > 0, "a crystal switch not struck yet")
+    if not sw:
+        s.close(); return s
+    a = sw[0]; p = obj(a + 4)
+    # (the harness puts her near it, as for Link elsewhere: beside it on its ledge, over a pit from where Link stands)
+    st.cmd(f"poke {st.peek32(LAND + 0x328):x} {le(p[0])}{le(0)}{le(p[2] + 1.2)}"); st.run(40)
+    st.cmd("state save 7"); st.run(2)
+    # Free move: the Zelda key hands her the stick, "Hit" shows over the switch, Action draws her line to it
+    s.press("partner", after=40)
+    s.check(zl()[3] == "1", "the Zelda key hands her the stick")
+    s.check(hit(), "Hit over the crystal switch")
+    s.shot("hit")
+    s.press("action", after=200)
+    s.check(swst(a) == 1, "Action: she walks over and strikes it (%d)" % swst(a))
+    # Default move: the same, by her path drawn with the stick and ended on it
+    st.cmd("state load 7"); st.run(30)
+    s.check(swst(a) == 0, "(again, from before it was struck)")
+    st.cmd("zeldamove 1"); st.run(30)
+    s.press("partner", after=10)
+    st.cmd("assist walk_y -1")
+    for _ in range(40):
+        st.run(2)
+        if hit(): break
+    s.check(hit(), "Default move: Hit as her path reaches it")
+    s.shot("pen_hit")
+    st.cmd("assist walk_y 0"); st.run(220)
+    s.check(swst(a) == 1, "let go: she walks over and strikes it (%d)" % swst(a))
+    st.cmd("zeldamove 0"); st.run(30)
+    # Link's own buttons beside her (a playtest: "Whenever Link is next to Zelda, pressing A will switch to Zelda"): a
+    # touch on her hands the game to her, so none of Link's taps or strokes may land on her
+    for btn in ("action", "slash", "roll"):
+        st.cmd("state load 7"); st.run(20)
+        put(1.4, 3.2); st.cmd(f"poke {st.peek32(LAND + 0x328):x} {le(1.4)}{le(0)}{le(4.4)}"); st.run(30)   # (she in front of him)
+        s.stick(0, 1, 6); st.run(20)
+        st.cmd("assist walk_y 1"); s.press(btn, after=2); st.cmd("assist walk_y 0"); st.run(60)
+        s.check(zl()[3] == "0" and zl()[4] == "0", "%s with her in front of him stays Link's (%s)" % (btn, zl()))
+    # up the stairs (behind the two-ringed door, open in this save): floor 2 has no actor for the Phantom she is in
+    put(0, 1); st.cmd(f"poke {st.peek32(LAND + 0x328):x} {le(0.8)}{le(0)}{le(1.5)}"); st.run(30)   # (she comes along when she is by him)
+    for _ in range(60):
+        l = obj(LINK); st.cmd("assist walk_y -1"); st.cmd(f"assist walk_x {-0.6 if l[0] > 0.3 else 0.6 if l[0] < -0.3 else 0}")
+        st.run(10)
+        if len(re.findall(r"obj:SWST", st.cmd("near 900"))) == 3: break   # (floor 2: its three floor switches)
+    st.cmd("assist walk_x 0"); st.cmd("assist walk_y 0"); st.run(400)
+    t = st.cmd("targets")
+    n = st.cmd("near 900")
+    s.check(len(re.findall(r"obj:SWST", n)) == 3 and not re.search(r"act:PHTM [0-9a-f]+ d[\d.]+ \([^)]*\) st\S+ fl\w*[159d]\b", n) and "zk PHTM/" in t,
+            "floor 2: still in the Phantom, by the kind kept (%s)" % t.split(" zk ")[-1][:7])
+    s.close()
+    return s
+
+def seg_files():
+    """the file screen's Copy and Erase by buttons only (PH lesson 36: a question with pages before its answers): file 1
+    chosen, its Copy, Action through \"Copying to file 2!\" and its pages, Yes, \"Copy complete.\", back to the list; then
+    file 2, Erase, Yes, \"The file has been deleted.\", back to the list (the save is the harness's own copy)"""
+    s = Seg("files", save_args("chip_s46")); st = s.st
+    s.to_file_list()
+    def state():
+        t = st.cmd("targets"); m = re.search(r"focus (-?\d+)", t)
+        return int(m.group(1)), [tuple(map(int, b)) for b in re.findall(r"\[(\d+),(\d+) (\d+)x(\d+)\]", t)]
+    def is_list(b): return len(b) == 2 and b[0][1] < 50 and b[1][1] > 90 and b[0][2] > 180
+    def answers(b): return [x for x in b if x[0] >= 140 and x[2] < 110 and 15 < x[3] < 30]
+    def choose(idx, bx):   # the file row, then its button at the bottom (Copy x 34, Erase x 136; they slide in)
+        f, b = state()
+        for _ in range(4):
+            if f == idx: break
+            s.key("DOWN" if f < idx else "UP", after=15); f, b = state()
+        s.press("action", after=30)
+        for _ in range(40):
+            st.run(10); f, b = state()
+            if any(x[1] == 154 for x in b) and len(b) >= 4: break
+        for _ in range(6):
+            f, b = state()
+            if 0 <= f < len(b) and b[f][1] == 154 and b[f][0] == bx: break
+            s.key("DOWN" if f < 0 or b[f][1] < 154 else "RIGHT" if b[f][0] < bx else "LEFT", after=15)
+        f, b = state()
+        ok = 0 <= f < len(b) and b[f][:2] == (bx, 154)
+        s.press("action", after=40)
+        return ok
+    def through(name):   # Action through the pages and notes; Yes when asked
+        asked = 0
+        for k in range(40):
+            f, b = state(); a = answers(b)
+            if a and not asked:
+                yi = b.index(min(a, key=lambda x: x[1])); asked = 1; s.shot(name)
+                for _ in range(3):
+                    if f == yi: break
+                    s.key("UP", after=15); f, b = state()
+            if is_list(b) and k > 2: return asked
+            s.press("action", after=60)
+        return 0
+    s.check(choose(0, 34), "file 1: Copy has the ring")
+    s.check(through("copy"), "Copy: Action through its pages, Yes, back to the list")
+    s.shot("copied")
+    s.check(choose(1, 136), "file 2: Erase has the ring")
+    s.check(through("erase"), "Erase: Yes, back to the list")
+    s.shot("erased")
+    s.close()
+    return s
 
 def seg_savequit():
     """the pause screen by buttons, and Save and Quit twice in a row (a worker thread the game makes again on
@@ -461,6 +643,16 @@ def seg_blocks():
     s.press("action", after=40)
     l0 = link(); s.stick(-1, 0, 40); l1 = link()
     s.check(abs(l1[0] - l0[0]) > 0.8, "Action lets go: he walks away (x %.1f -> %.1f)" % (l0[0], l1[0]))
+    # letting go right after a push, by roll (a playtest: B or A "will instead move the block again"): the block stays
+    b = block() or [5.5, 0, 4.5]
+    st.cmd(f"poke 27e05cc {le(b[0])}{le(0)}{le(b[2] + 0.9)}"); st.run(30)
+    s.stick(0, -0.3, 4); st.run(10)
+    s.press("action", after=60)
+    s.stick(0, -1, 10); st.run(2); b3 = block()
+    s.press("roll", after=120); b4 = block()
+    l0 = link(); s.stick(-1, 0, 40); l1 = link()
+    s.check(b3 and b4 and abs(b4[2] - b3[2]) < 1.2 and abs(l1[0] - l0[0]) > 0.8,
+            "roll while it slides lets go: it isn't moved again, and he walks (z %.1f -> %.1f, x %.1f -> %.1f)" % (b3[2] if b3 else 0, b4[2] if b4 else 0, l0[0], l1[0]))
     s.close()
     return s
 
@@ -888,7 +1080,7 @@ def seg_targetrange():
     return s
 
 
-SEGMENTS = {"opening": seg_opening, "aboda": seg_aboda, "train": seg_train, "items": seg_items, "flute": seg_flute, "zelda": seg_zelda, "savequit": seg_savequit, "blocks": seg_blocks, "mapnotes": seg_mapnotes, "warp": seg_warp, "collection": seg_collection, "crest": seg_crest, "phantoms": seg_phantoms, "rabbits": seg_rabbits, "waypoints": seg_waypoints, "targetrange": seg_targetrange}
+SEGMENTS = {"opening": seg_opening, "aboda": seg_aboda, "train": seg_train, "items": seg_items, "flute": seg_flute, "zelda": seg_zelda, "switch": seg_switch, "files": seg_files, "savequit": seg_savequit, "blocks": seg_blocks, "mapnotes": seg_mapnotes, "warp": seg_warp, "collection": seg_collection, "crest": seg_crest, "phantoms": seg_phantoms, "rabbits": seg_rabbits, "waypoints": seg_waypoints, "targetrange": seg_targetrange}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(SEGMENTS)

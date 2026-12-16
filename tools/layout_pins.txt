@@ -1,5 +1,6 @@
-# where each program keeps the save states' memory (tools/pin_layout.py): program, snap_data_begin, snap_bss_begin
-st-native 4246e690 424aedc0
-st-native.exe 141e80000 1423a2030
-st-native-rev1 42474690 424b4dc0
-st-native-rev1.exe 141e85000 1423a8030
+# where each program keeps the save states' memory and its constants (tools/pin_layout.py): program, then
+# Linux: .rodata start, snap_data_begin, snap_bss_begin; Windows: snap_data_begin, .rdata start, snap_bss_begin
+st-native 4236c000 42a01610 42a41d80
+st-native-rev1 4236f000 42a04610 42a44d80
+st-native.exe 14235d000 14239e000 14290c030
+st-native-rev1.exe 142360000 1423a1000 142910030

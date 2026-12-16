@@ -163,7 +163,7 @@ void control_input(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
         } else if (!strcmp(cmd, "textspeed")) {   /* textspeed 0|1|2: the settings menu's text speed */
             extern int g_text_speed; g_text_speed = atoi(a1); reply("ok");
         } else if (!strcmp(cmd, "hdscale")) {   /* hdscale 1|2|3: the 3D picture's resolution for the presentation */
-            extern int g_hd_scale; g_hd_scale = atoi(a1); reply("ok");
+            extern int g_hd_scale; if (!a1[0]) reply("ok %d", g_hd_scale); else { g_hd_scale = atoi(a1); reply("ok"); }   /* (no number: the scale now, after any step-down) */
         } else if (!strcmp(cmd, "texdump")) {   /* texdump 1|0: write every texture drawn to textures/dump */
             extern int g_tex_dump; g_tex_dump = atoi(a1); reply("ok");
         } else if (!strcmp(cmd, "overlays")) {   /* overlays: the resident overlays, and the compositor's scene */
@@ -328,7 +328,7 @@ void control_input(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
             if (m < 0) reply("ok none"); else reply("ok %d %s", m, t);
         } else if (!strcmp(cmd, "device")) {
             extern void dialogue_set_scheme(int);
-            dialogue_set_scheme(!strcmp(a1, "ps") ? 2 : !strcmp(a1, "xbox") ? 1 : 0);
+            dialogue_set_scheme(!strcmp(a1, "ps") ? DLG_PS : !strcmp(a1, "ns") ? DLG_NS : !strcmp(a1, "xbox") ? DLG_XBOX : DLG_KBM);
             reply("ok");
         } else if (!strcmp(cmd, "shots")) {   /* the single-screen picture (needs --single) */
             int w, h; const u32 *cv = single_canvas(&w, &h);

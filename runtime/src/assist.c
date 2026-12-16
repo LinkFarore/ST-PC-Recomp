@@ -139,11 +139,21 @@ static int link_state(void) {
     for (int i = 0; i < 7; i++) if (rd32(tab + 4 * i) == cur) return i;
     return -1;
 }
-/* Link holds something over his head (a pot, a rock, the Boss Key) */
+/* Link holds something over his head (a pot, a rock, the Boss Key). His record keeps the
+ * held actor's reference (+0x3C id, +0x40 table index) and the game looks it up the way
+ * ActorManager::GetActor does: the actor at that index, alive, with that id. The reference can
+ * outlive the actor: a bomb that goes off in his hands while he walks leaves it set (issue 5 on
+ * 0.9.5: "the throw prompt is always showing", and Action threw nothing: Link swung at the
+ * bomb flowers instead of lifting them). So the actor itself is checked, as the game does. */
 static int carrying(void) {
     u32 pl = rd32(G_PLAYER_LINK);
     if ((pl >> 24) != 0x02) return 0;
-    return rd32(pl + 0x3C) != 0xFFFFFFFFu;
+    u32 id = rd32(pl + 0x3C); s32 idx = (s32)rd32(pl + 0x40);
+    if (id == 0xFFFFFFFFu || idx < 0 || idx >= 1024) return 0;
+    u32 am = rd32(G_ACTOR_MGR), tab = in_ram(am) ? rd32(am + 0x10) : 0;
+    if (!in_ram(tab)) return 1;   /* (no table to look in: trust the record, as before) */
+    u32 a = rd32(tab + 4 * (u32)idx);
+    return in_ram(a) && rd8(a + 0x118) && rd32(a + 8) == id;
 }
 static float facing(void) { return (float)rd16(G_PLAYER_ANGLE) * (6.2831853f / 65536.0f); }   /* 0 = down */
 
@@ -155,6 +165,70 @@ static int g_prev_touch, g_prev_tx, g_prev_ty;
 #define WALK_MIN_DOWN 26
 #define WALK_MAX_HOLD 60
 static int g_walk_down;
+/* Whose pen is down: the stick's walk (or its pen resting on Link after a flick) set
+ * g_walk_mark this frame; g_walk_pen keeps it while the pen stays up after a walk, and
+ * is cleared by any other touch (the mouse, the pointer, a button's script). A walk's
+ * pen is no stylus: the game's sword and roll decisions below ignore it (issue 6 on
+ * 0.9.5, "Link still does the same thing when moving"). With a real stick's small
+ * wobble the pen point trembles a few pixels; at the screen's edge that reads as the
+ * roll's edge scribble, after a slow stretch as a fast stroke (a slash), and the
+ * stick dipping into its dead zone for a frame made a lift the game didn't see, then
+ * a jump. The jump rule and the gesture reset (lesson 25) only covered the jumps. */
+static int g_walk_mark, g_walk_pen;
+static int ram_or_dtcm(u32 a) { return in_ram(a) || (a >= 0x027E0000u && a < 0x02800000u); }   /* (the out values sit on the stack, in DTCM) */
+/* PlayerControl::func_ov00_020b0b0c (r0 this, r1 angle out, r2 item out, r3 kind out):
+ * the sword's touch decision (a tap, a fast stroke after a slow one, a circle). */
+void f_ov000_020b0aac_orig(Cpu *c);
+void hle_sword_touch(Cpu *c) {
+    u32 pc = c->r[0], item = c->r[2];
+    int using_item = in_ram(pc) && rd8(pc + 0x79);   /* (mUsingEquipItem: an item's own touch, left alone) */
+    f_ov000_020b0aac_orig(c);
+    static int on = -1; if (on < 0) { const char *e = getenv("PH_WALKGUARD"); on = !(e && *e == '0'); }
+    if (on && g_game_ph && g_walk_pen && c->r[0] && !using_item && ram_or_dtcm(item) && rd32(item) == 0) {
+        static int lg = -1; if (lg < 0) lg = getenv("PH_TAPLOG") != NULL;
+        if (lg) fprintf(stderr, "[walkguard] f%llu sword decision ignored (kind %d)\n", (unsigned long long)g_frames, ram_or_dtcm(c->r[3]) ? (int)rd32(c->r[3]) : -1);
+        c->r[0] = 0;
+    }
+}
+/* PlayerControl::func_ov00_020b12d0 (r0 this, r1 angle out): the roll's edge check (the
+ * pen fast at the screen's edge), asked by the roll state before Link rolls */
+void f_ov000_020b1270_orig(Cpu *c);
+void hle_roll_touch(Cpu *c) {
+    f_ov000_020b1270_orig(c);
+    static int on = -1; if (on < 0) { const char *e = getenv("PH_WALKGUARD"); on = !(e && *e == '0'); }
+    if (on && g_game_ph && g_walk_pen && c->r[0]) {
+        static int lg = -1; if (lg < 0) lg = getenv("PH_TAPLOG") != NULL;
+        if (lg) fprintf(stderr, "[walkguard] f%llu roll check ignored\n", (unsigned long long)g_frames);
+        c->r[0] = 0;
+    }
+}
+/* Direct movement (Settings > Controls > Movement, "Direct", the default since 0.9.6; "Simulated
+ * touch" is the pen walk below): the stick walks Link through the
+ * game's own movement code without a pen. Link's move state asks PlayerControl for a speed
+ * (func_ov00_020b034c: from how far the stylus is from him, 0..1) and a world angle (GetTouchAngle,
+ * 0 = +z, 0x4000 = +x); with no stylus down both answer 0 unless the game's own pad mode is on
+ * (mUnk_7f, +0xac; StraDaMa's D-Pad Patch works through the same branch). Both are wrapped: while
+ * the stick is pushed and no stylus is down, they answer the stick's speed and direction, so no
+ * pen point stands in for the stick, no touch is made and nothing can read one as a stroke. */
+int g_direct_move = -1;   /* the setting (frontend_menu.inc, "direct_movement", default 1; -1: not read yet) */
+static int g_dm_on; static u16 g_dm_ang; static u32 g_dm_speed;   /* this frame's stick for the getters */
+static int direct_move(void) {
+    if (g_direct_move < 0) { const char *e = getenv("PH_DIRECT"); g_direct_move = e ? atoi(e) != 0 : 1; }
+    return g_direct_move && g_game_ph;
+}
+int assist_direct_active(void) { return g_dm_on; }
+void f_ov000_020b02c8_orig(Cpu *c);
+void hle_touch_angle(Cpu *c) {   /* PlayerControl::GetTouchAngle (r0 this) -> s16 */
+    u32 pc = c->r[0];
+    f_ov000_020b02c8_orig(c);
+    if (g_dm_on && in_ram(pc) && (s16)rd16(pc + 0x60) < 0) c->r[0] = (u32)(s32)(s16)g_dm_ang;
+}
+void f_ov000_020b02ec_orig(Cpu *c);
+void hle_touch_speed(Cpu *c) {   /* PlayerControl::func_ov00_020b034c (r0 this) -> speed, 4096 = full */
+    u32 pc = c->r[0];
+    f_ov000_020b02ec_orig(c);
+    if (g_dm_on && in_ram(pc) && (s16)rd16(pc + 0x60) < 0) c->r[0] = g_dm_speed;
+}
 static int walk_touch_young(void) {   /* the game's own touch timer (PlayerControl +0x60) still says tap */
     u32 pc = rd32(0x027E0FB8u);
     return in_ram(pc) && (s16)rd16(pc + 0x60) < 24;
@@ -311,6 +385,10 @@ static int map_verb(int type) {
                                                               * game): pressed, it opens the drawing panel (touch mode 54) */
     case 2: case 3: case 14: case 53: return V_LIFT;         /* rock, pots, barrel (type 1 is grass: cut, not lifted) */
     case 10: return V_OPEN;                                  /* treasure chest */
+    case 91: return V_OPEN;                                  /* the big chest a boss leaves (Heart Container): state 3
+                                                              * while closed, 8 once opened */
+    case 115: return V_READ;                                 /* a book open on a desk (houses: always beside its desk,
+                                                              * type 51; Isle of Gust, Mercay, Molida, Bannan...) */
     default: return V_NONE;
     }
 }
@@ -369,6 +447,9 @@ static void choose_target(void) {
             if (!c.verb) continue;
             c.x = q12(rd32(a + 0x48)); c.y = q12(rd32(a + 0x4C)); c.z = q12(rd32(a + 0x50));
             if (fabsf(c.y - py) > 2.0f) continue;   /* another floor */
+            /* a block is grabbed from beside it: Link standing on top of one (a block is a
+             * unit tall) was offered "Grab", and Action tried to take hold of what he stood on */
+            if (c.verb == V_GRAB && fabsf(c.y - py) > 0.5f) continue;
             float s = cand_score(&c, px, pz, dx, dz);
             if (s < 0) continue;
             if (g_tgt.verb && g_tgt.ref == a) s *= 0.7f;
@@ -387,12 +468,23 @@ static void choose_target(void) {
             if (!v && mt == 6 && rd32(o + 8) == 1) v = V_BLOW;                 /* a candle, burning (state 1) */
             if (!v && mt == 18 && rd32(o + 8) != 2) v = V_BLOW;                /* a windmill not yet set turning for good
                                                                                   (ov019 02172e38: state 2 keeps spinning) */
+            if (!v && mt == 36 && rd32(o + 8) == 2) v = V_LIFT;                /* a bomb flower with its bomb grown (state 2;
+                                                                                  0 once picked, back to 2 some 8 s later): a tap
+                                                                                  on it picks the bomb, as on the DS (issue 5: Action
+                                                                                  swung the sword beside the Isle of Gust's flowers) */
+            if (mt == 91 && rd32(o + 8) != 3) v = V_NONE;                     /* (still rising, or opened) */
             if (!v) continue;
             Cand c = {0}; c.ref = o; c.verb = v;
             c.x = q12(rd32(o + 0x18)); c.y = q12(rd32(o + 0x1C)); c.z = q12(rd32(o + 0x20));
             if (fabsf(c.y - py) > 2.0f) continue;
+            /* a sign is read standing beside it: one below a ledge Link is up on (or above
+             * one he is under) showed the prompt, and Action walked him to the edge for
+             * nothing (issue 5; a ledge is 1.2 up) */
+            if (v == V_READ && mt != 115 && fabsf(c.y - py) > 0.6f) continue;
+            if (mt == 115 && (c.y - py < -0.3f || c.y - py > 1.4f)) continue;   /* (a book lies on its desk, above the floor) */
             c.head = v == V_READ ? 1.3f : v == V_OPEN ? 1.1f : v == V_BLOW ? 1.9f : 0.9f;
-            if (v == V_READ) {   /* read from the front: MPOB angle (sixteenths of a turn, 0 = facing +z) */
+            if (mt == 91) c.head = 1.6f;   /* (twice a chest's size) */
+            if (v == V_READ && mt != 115) {   /* read from the front: MPOB angle (sixteenths of a turn, 0 = facing +z) */
                 float a = (float)(rd8(o + 0x2E) & 15) * (6.2831853f / 16.0f);
                 c.front_x = sinf(a); c.front_z = cosf(a); c.has_front = 1;
             }
@@ -404,6 +496,40 @@ static void choose_target(void) {
     }
     if (best.verb && g_tgt.ref == best.ref) g_tgt_frames++; else g_tgt_frames = 0;
     g_tgt = best;
+}
+
+/* something a tap at (sx, sy) on the touch screen would act on (talk, read, lift, open...):
+ * a young touch lifted there is such a tap. Enemies don't count (a tap on one attacks) */
+static int world_screen(float x, float y, float z, float *sx, float *sy);
+static int tap_would_act(float tx, float ty, float rad) {
+    float py = q12(rd32(G_PLAYER_POS + 4)), sx, sy;
+    u32 am = rd32(G_ACTOR_MGR);
+    if (in_ram(am)) {
+        int n = rd16(am); u32 tab = rd32(am + 0x10);
+        for (int i = 0; in_ram(tab) && i < n && i < 512; i++) {
+            u32 a = rd32(tab + 4 * i);
+            if (!in_ram(a) || !rd8(a + 0x118) || !rd8(a + 0x11A) || rd32(a + 0x88) == 0) continue;
+            u32 t = rd32(a + 4); float head;
+            if (skip_type(t)) continue;
+            int v = actor_verb(a, t, &head);
+            if (!v || v == V_ATTACK) continue;
+            float x = q12(rd32(a + 0x48)), y = q12(rd32(a + 0x4C)), z = q12(rd32(a + 0x50));
+            if (fabsf(y - py) > 2.0f) continue;
+            if (world_screen(x, y + 0.5f, z, &sx, &sy) && (sx - tx) * (sx - tx) + (sy - ty) * (sy - ty) < rad * rad) return 1;
+        }
+    }
+    u32 mgr = rd32(0x027E0F68u);
+    if (in_ram(mgr)) {
+        u32 arr = rd32(mgr + 0xC), n = rd32(mgr + 0x10);
+        for (u32 i = 0; in_ram(arr) && i < n && i < 512; i++) {
+            u32 o = rd32(arr + 4 * i);
+            if (!in_ram(o) || !map_verb(mapobj_type(o))) continue;
+            float x = q12(rd32(o + 0x18)), y = q12(rd32(o + 0x1C)), z = q12(rd32(o + 0x20));
+            if (fabsf(y - py) > 2.0f) continue;
+            if (world_screen(x, y + 0.5f, z, &sx, &sy) && (sx - tx) * (sx - tx) + (sy - ty) * (sy - ty) < rad * rad) return 1;
+        }
+    }
+    return 0;
 }
 
 /* the nearest enemy (actor category 2) in front of Link within reach: its ground offset */
@@ -506,8 +632,51 @@ static void add(float x, float y, int touch, u16 keys) {
  * held near Link), lift it first, or the game sees one long stroke from the walking
  * point and reads neither a slash nor a circle */
 static u64 g_pen_last;   /* the last frame the pen was down (sent to the game) */
+/* n: the lift before a tap on something (6: 4 lost about half the presses after a walk, 5
+ * some: issue 5); gestures (slash, spin, roll) keep the shorter 4 they always had: if the game
+ * misses that lift the stroke still reads as a stroke, and each frame of lift is a frame later
+ * that the sword comes out (6 made a slash while walking 4 frames slower) */
+static void pen_up_n(int n, int rest);
 static void pen_up_first(void) {
-    static int n = -1; if (n < 0) { const char *e = getenv("PH_PENUP"); n = e ? atoi(e) : 4; }
+    static int n = -1; if (n < 0) { const char *e = getenv("PH_PENUP"); n = e ? atoi(e) : 6; }
+    pen_up_n(n, n + 2);
+}
+static int g_gest_cont;   /* the stroke went straight on from a young walking touch: end it with a lift the game sees */
+static void gesture_end(void) {
+    int n = g_gest_cont ? 6 : 2;   /* (2: the walk takes the pen again at once, and the game, reading the pen every
+                                    * other frame, may not see the lift; a young touch's lift it sees is a tap) */
+    for (int i = 0; i < n; i++) add(0, 0, 0, 0);
+}
+static int g_pen_x, g_pen_y;   /* where the walk last held the pen */
+static int tap_would_act(float tx, float ty, float rad);
+static void pen_up_gesture(int roll) {   /* (the gaps of before issue 5: 6 after a walk, 4 off Link) */
+    static int n = -1, cont = -1;
+    g_gest_cont = 0;
+    if (n < 0) { const char *e = getenv("PH_PENUPG"); n = e ? atoi(e) : 4; e = getenv("PH_GESTCONT"); cont = e ? atoi(e) : 1; }
+    if (cont && g_prev_touch && g_nscript == 0 && g_walk_down > 0) {
+        /* a walk's touch that is still young (the stick turning fast: the jump rule below
+         * starts new touches; or a short walk): pen_up_n would first rest it on Link until it
+         * is old enough, as a young touch lifted is a tap: ~18 frames of nothing (a slash while
+         * running in circles came 27 frames after the press, 11 before issue 5's fix). That
+         * rest is for a pen ON Link (a tap on him sets down, picks up, talks). Out where the
+         * walk holds it, the lift is a tap on the ground there, which did nothing, so a slash
+         * or spin lifts at once and draws its own stroke (a stroke carried on from the walk's
+         * touch isn't read as one). A roll needs no lift: the game reads its edge scribble in
+         * the middle of a touch */
+        u32 pc = rd32(0x027E0FB8u);
+        int age = in_ram(pc) ? (s16)rd16(pc + 0x60) : 24;
+        float dx = g_pen_x - g_lsx, dy = g_pen_y - g_lsy;
+        if ((age < 21 || g_walk_down < WALK_MIN_DOWN) && dx * dx + dy * dy > 28 * 28 &&
+            (roll || !tap_would_act(g_pen_x, g_pen_y, 36))) {   /* (a pot, sign or person there: the slow way) */
+            if (roll) { g_gest_cont = 1; return; }
+            for (int i = 0; i < n; i++) add(0, 0, 0, 0);
+            return;
+        }
+    }
+    pen_up_n(n, n);
+}
+/* rest: frames lifted when the pen is still down (resting on Link) */
+static void pen_up_n(int n, int rest) {
     if (!g_prev_touch && g_nscript == 0 && g_pen_last && g_frames - g_pen_last < (u64)n + 2) {
         /* the pen came up only a frame or two ago (a walk that just ended): the game reads
          * the pen every other frame, so the gap is made long enough to be seen, or the
@@ -527,20 +696,24 @@ static void pen_up_first(void) {
             if (k > 30) k = 30;
             for (int i = 0; i < k + 1 && k > 0; i++) add(g_lsx, g_lsy, 1, 0);
         }
-        for (int i = 0; i < n; i++) add(0, 0, 0, 0);
+        /* taps: the same n + 2 as above: after a long touch the game read a lift of 4
+         * frames as the same touch on some frames (its pen sample is every other frame),
+         * and the tap became a drag off Link: he stepped toward the sign and nothing
+         * was read (issue 5) */
+        for (int i = 0; i < rest; i++) add(0, 0, 0, 0);
     }
 }
 static int g_tap_frames = 3;   /* 6 where the message code reads the pen (shops) */
 static void tap(float x, float y) { pen_up_first(); for (int i = 0; i < g_tap_frames; i++) add(x, y, 1, 0); add(x, y, 0, 0); add(x, y, 0, 0); }
 static void slash(void) {
     /* a quick curved stroke in front of Link (a straight one is a thrust) */
-    pen_up_first();
+    pen_up_gesture(0);
     float f = facing();
     for (int i = 0; i < 5; i++) {
         float a = f - 0.9f + 1.8f * i / 4.0f;
         add(g_lsx + sinf(a) * 30, g_lsy + cosf(a) * 26, 1, 0);
     }
-    add(0, 0, 0, 0); add(0, 0, 0, 0);
+    gesture_end();
 }
 static void spin(void) {
     /* The game's circle detector (TouchGesture::Update, 020a92d4) looks at the last 14
@@ -549,14 +722,14 @@ static void spin(void) {
      * 70 px along both diagonals. Two turns at a frame per point give 16 samples
      * (720 degrees); the circle stays out of the 8 px edge band (that
      * is the roll gesture) */
-    pen_up_first();
+    pen_up_gesture(0);
     float f = facing(), rx = 36, ry = 30;
     for (int i = 0; i <= 31; i++) {   /* two turns: 16 samples, more than the 14 it looks at */
         float a = f + 6.2831853f * i / 16.0f;
         float x = g_lsx + sinf(a) * rx, y = g_lsy + cosf(a) * ry;
         add(fminf(fmaxf(x, 10), 245), fminf(fmaxf(y, 10), 181), 1, 0);
     }
-    add(0, 0, 0, 0); add(0, 0, 0, 0);
+    gesture_end();
 }
 static void roll(float dx, float dy) {
     /* the game rolls Link when the pen, held down, goes back into the same screen
@@ -564,7 +737,7 @@ static void roll(float dx, float dy) {
      * the edge (PlayerControl 020b1270 / 020b78c4). The edge point is where the
      * line from Link in the rolling direction meets the screen border; the roll
      * goes toward it */
-    pen_up_first();
+    pen_up_gesture(1);
     float m = sqrtf(dx * dx + dy * dy);
     if (m < 0.1f) { float f = facing(); dx = sinf(f); dy = cosf(f); m = 1; }
     dx /= m; dy /= m;
@@ -582,14 +755,41 @@ static void roll(float dx, float dy) {
         for (int i = 0; i < 3; i++) add(qx, qy, 1, STEP_STOP_IF_ROLLING);
     }
     for (int i = 0; i < 3; i++) add(px, py, 1, STEP_STOP_IF_ROLLING);
-    add(0, 0, 0, 0); add(0, 0, 0, 0);
+    gesture_end();
 }
+static int equipped_item(void);
+/* where a throw taps: the DS throws as far as the tap is from Link, up to the screen's edge (measured in the
+ * Temple of Wind: a tap 2 units ahead lands 1.1 units out, 3 units 1.7, the screen's top edge 2.5, then it
+ * rolls on): the first puzzle there needs a bomb thrown over a gap to a row of bomb flowers, which a tap 3
+ * units ahead dropped into the gap (reported 2026-12-14). So the tap goes as far the way f points (radians,
+ * 0 = +z) as the touch screen reaches, up to 8 units, kept off its edges and the item icon in the top right */
+static void throw_point(float f, float *bx, float *by) {
+    int ok = 0; *bx = *by = 0;
+    for (float d = 2.5f; d <= 8.0f; d += 0.25f) {
+        float qx, qy; to_screen(sinf(f) * d, cosf(f) * d, &qx, &qy);
+        qy -= 6;
+        if (qx < 6 || qx > 250 || qy < 4 || qy > 166 || (qx > 222 && qy < 34)) break;
+        *bx = qx; *by = qy; ok = 1;
+    }
+    if (!ok) { to_screen(sinf(f) * 3.0f, cosf(f) * 3.0f, bx, by); *by -= 6; }
+}   /* a bomb held out with the item button (below) */
 static void use_item(void) {
     /* hold R (the equipped item is ready while it is held) and tap where it goes */
     float ox = 0, oz = 0, sx, sy; u32 t;
+    const u16 key_r = 1u << 8;
+    if (equipped_item() == 4) {
+        /* bombs: set down at Link's feet (a tap on him). On the DS a tap throws the bomb toward
+         * it at once, a tap on Link sets it down; the quick press tapped 2.5 units ahead, so a bomb
+         * flew off the moment it was taken out. Now it is placed, "Lift" over it lets Action pick it
+         * up (then Throw / Place), and the item button held still aims a throw */
+        for (int i = 0; i < 6; i++) add(0, 0, 0, key_r);
+        for (int i = 0; i < 4; i++) add(g_lsx, g_lsy, 1, key_r);
+        for (int i = 0; i < 4; i++) add(0, 0, 0, key_r);
+        add(0, 0, 0, 0);
+        return;
+    }
     if (find_target(6.0f, &ox, &oz, &t)) to_screen(ox, oz, &sx, &sy);
     else { float f = facing(); to_screen(sinf(f) * 2.5f, cosf(f) * 2.5f, &sx, &sy); }
-    const u16 key_r = 1u << 8;
     for (int i = 0; i < 6; i++) add(0, 0, 0, key_r);
     for (int i = 0; i < 4; i++) add(sx, sy - 6, 1, key_r);
     for (int i = 0; i < 4; i++) add(0, 0, 0, key_r);
@@ -1564,7 +1764,7 @@ static void tap_cand(const Cand *c) {
 
 /* walking Link to a spot first (a sign read from behind): the pen is held on the
  * spot's ground point until he is there, then the target is tapped */
-static struct { int on, frames, turn; float x, z; Cand then; } g_appr;
+static struct { int on, frames, turn, way; float x, z, wx, wz; Cand then; } g_appr;   /* way: go by (wx, wz) first */
 
 /* holding on (push blocks, levers, anything Link grabs rather than lifts): on the DS
  * the stylus stays on the thing and slides the way it should go; lifting it lets go.
@@ -1606,7 +1806,7 @@ int assist_aim(float *x, float *y, int *path) { if (!g_game_ph) return assist_st
 }
 
 /* the prompt above the target (for the compositor) */
-static float g_prompt_x, g_prompt_y; static const char *g_prompt_verb;
+static float g_prompt_x, g_prompt_y; static const char *g_prompt_verb; static int g_prompt_why;
 int assist_st_prompt(float *x, float *y, const char **verb);
 int assist_prompt(float *x, float *y, const char **verb) { if (!g_game_ph) return assist_st_prompt(x, y, verb);   /* (Spirit Tracks: assist_st.c) */
     if (!g_prompt_verb || !g_prompt_on) return 0;
@@ -1865,6 +2065,10 @@ static void sea_cannon(float px, float pz, int targets_only) {
     if (best == 1e9f && sea_cam_dirs(&fx, &fz, &rx, &rz) && sea_project(px + fx * 6, 0, pz + fz * 6, &sx, &sy)) { bx = sx; by = sy; best = 0; }
     if (bt) snprintf(g_cannon_dbg, sizeof g_cannon_dbg, "%c%c%c%c %.1f %.0f %.0f", rd8(bt + 7), rd8(bt + 6), rd8(bt + 5), rd8(bt + 4), bd, bx, by);
     else snprintf(g_cannon_dbg, sizeof g_cannon_dbg, "ahead %.0f %.0f", bx, by);
+    /* The Go / Stop panel stands at the touch screen's right edge (Go about (240,97), Stop (240,121)):
+     * a foe seen behind it took the cannon's tap, which pressed Stop, and the ship stayed braked
+     * (reported 2026-12-14). Aim just left of the panel instead; the shot goes the same way. */
+    if (bx > 220 && by > 74 && by < 140) bx = 219;
     if (best < 1e9f) tap(fminf(fmaxf(bx, 4), 251), fminf(fmaxf(by, 4), 170));
 }
 static void sea_frame(const AssistInput *in, const AssistInput *prev, u32 ship) {
@@ -1896,6 +2100,11 @@ static void sea_frame(const AssistInput *in, const AssistInput *prev, u32 ship) 
         g_sea.manual = 0;
     float wx = in->walk_x, wy = in->walk_y, m = sqrtf(wx * wx + wy * wy), dx = 0, dz = 0;
     float fx, fz, rx, rz;
+    /* the DS's own Stop (the panel's lower button; route +0x24 == 2, +0x1C 0) brakes the ship
+     * whatever route is written, until its Go button is pressed: pressed with the mouse (or by
+     * a cannon tap, before the aim kept off the panel) it counts as the player's stop */
+    int braked = rd16(rt + 0x24) == 2;
+    if (braked && g_sea.manual && m <= 0.3f && !(in->slash && !prev->slash)) { g_sea.manual = 0; g_sea.stopped = 1; }
     if (m > 0.3f && sea_cam_dirs(&fx, &fz, &rx, &rz)) {
         dx = fx * -wy + rx * wx; dz = fz * -wy + rz * wx;
         g_sea.manual = 1; g_sea.stopped = 0;
@@ -1930,13 +2139,18 @@ static void sea_frame(const AssistInput *in, const AssistInput *prev, u32 ship) 
     }
     /* stop / go */
     if (in->slash && !prev->slash) {
-        if (g_sea.manual || (s16)rd16(rt + 0xE) >= 0) {
+        if (!braked && (g_sea.manual || (s16)rd16(rt + 0xE) >= 0)) {
             g_sea.manual = 0; g_sea.stopped = 1;
             wr16(rt + 0xC, 0); wr16(rt + 0xE, 0xFFFF);
         } else {
             float h = (float)rd16(ship + 0x8C) * (6.2831853f / 65536.0f);
             dx = sinf(h); dz = cosf(h); g_sea.manual = 1; g_sea.stopped = 0;
         }
+    }
+    /* sailing again (the stick, or Stop / Go) while braked: the DS's Go is pressed for them */
+    if (g_sea.manual && braked && !g_nscript) {
+        static u64 last;
+        if (g_frames - last > 30) { last = g_frames; tap(240, 97); }
     }
     if (g_sea.manual) {
         float d = sqrtf(dx * dx + dz * dz);
@@ -2333,7 +2547,7 @@ void assist_remark_box_hide(void) {
     else for (int k = 0; k < n; k++) g_obj_hide[e][idx[k] >> 5] |= 1u << (idx[k] & 31);
 }
 
-void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
+static void assist_apply_inner(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
     (void)ext;
     mapobj_frame();
     locate_link();
@@ -2450,23 +2664,48 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
             g_keys_n = 0; g_keys_obj = -1;
             u32 mm = rd32(0x027E0E60u), crs = in_ram(mm) ? rd32(mm) : 0;
             int keys = g_game_ph && in_ram(crs) ? (int)rd32(crs + 0x260) : 0;
+            static int key_k = -1, key_last = -1, key_held;   /* the key's tile + palette once known; the last good frame's count */
             if (keys > 0 && keys <= 8) {
-                int e = gpu_a_on_top() ? 0 : 1, idx[128], n = 0, key = -1, rx = -999;
-                for (int i = 0; i < 128; i++) {   /* the sprite tile + palette most used in that corner */
+                int e = gpu_a_on_top() ? 0 : 1;
+                /* the key sprite: the tile + palette in that corner that appears as many times
+                 * as Link has keys (or one more: the large key shown for a while after one is
+                 * picked up). Taking the first sprite there as the key made the row blink:
+                 * whatever else passed through the corner first (Ciela's sparkle, a marker)
+                 * spoiled the count for that frame */
+                int ks[128], cnt[128], nk = 0;
+                for (int i = 0; i < 128; i++) {
                     const u8 *o = &g_oam[(e ? 0x400 : 0) + i * 8];
                     int a0 = o[0] | o[1] << 8; if (!(a0 & 0x100) && (a0 & 0x200)) continue;
                     int y = o[0], x = (o[2] | (o[3] & 1) << 8); if (x >= 256) x -= 512;
                     if (y < 150 || y > 180 || x < 100) continue;
-                    int k = (o[4] | o[5] << 8) & 0xF3FF;   /* tile + palette */
-                    if (key < 0) key = k;
-                    if (k == key) { idx[n++] = i; if (x > rx) { rx = x; g_keys_obj = i; } }
+                    int k = (o[4] | o[5] << 8) & 0xF3FF, j;
+                    for (j = 0; j < nk && ks[j] != k; j++) ;
+                    if (j == nk) { ks[nk] = k; cnt[nk] = 0; nk++; }
+                    cnt[j]++;
                 }
-                if (n == keys || n == keys + 1) {   /* (the large key is shown for a while after one is picked up) */
+                int key = -1;
+                for (int j = 0; j < nk; j++) if (ks[j] == key_k && (cnt[j] == keys || cnt[j] == keys + 1)) key = key_k;
+                for (int j = 0; j < nk && key < 0; j++) if (cnt[j] == keys || cnt[j] == keys + 1) key = ks[j];
+                int idx[128], n = 0, rx = -999;
+                if (key >= 0)
+                    for (int i = 0; i < 128; i++) {
+                        const u8 *o = &g_oam[(e ? 0x400 : 0) + i * 8];
+                        int a0 = o[0] | o[1] << 8; if (!(a0 & 0x100) && (a0 & 0x200)) continue;
+                        int y = o[0], x = (o[2] | (o[3] & 1) << 8); if (x >= 256) x -= 512;
+                        if (y < 150 || y > 180 || x < 100 || ((o[4] | o[5] << 8) & 0xF3FF) != key) continue;
+                        idx[n++] = i; if (x > rx) { rx = x; g_keys_obj = i; }
+                    }
+                if (key >= 0 && n) {
+                    key_k = key; key_last = g_keys_obj; key_held = 0;
                     g_keys_n = keys;
                     if ((int)g_frames - g_keys_drawn <= 2)
                         for (int k = 0; k < n; k++) g_obj_hide[e][idx[k] >> 5] |= 1u << (idx[k] & 31);
-                } else g_keys_obj = -1;
-            }
+                } else if (key_last >= 0 && ++key_held <= 20) {   /* a frame or two without it (the game redrawing
+                                                                     * its sprites): the row stays, drawn from the
+                                                                     * picture single.c kept (-2) */
+                    g_keys_n = keys; g_keys_obj = -2;
+                } else { g_keys_obj = -1; key_last = -1; }
+            } else { key_last = -1; }
         }
         /* the files: each is one button. They are built of sprites (the number tab on
          * the left, the name, hearts, gems, the sword), found as separate targets; all
@@ -2522,7 +2761,12 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
          * capture, its button sprites a few frames after the stripes; hidden even for
          * those frames, the capture kept the button without half its pieces) */
         int sea_screen = course_sea() || course_is("sea_salvage") || course_is("sea_fishing") || course_is("sea_minigame");
-        if (paused() && !sea_screen && !getenv("PH_NOPAUSEDIM"))
+        if (getenv("PH_PAUSELOG") && g_frames % 10 == 0) fprintf(stderr, "[pause] f%llu paused %d stripesA %d stripesB %d flag %d game %d\n", (unsigned long long)g_frames, paused(), pause_stripes(0, NULL), pause_stripes(1, NULL), rd8(0x02058EFCu), (int)rd32(G_GAME));
+        /* (from the stripes' first frame, before the pause flag settles: in a scene the game shows on both
+         * screens through a display capture, a copy taken in those frames kept the stripes for the whole
+         * pause; a boss fight's pause was striped) */
+        int pausing = paused() || (rd32(G_GAME) == 2 && !course_is("demo_title") && (pause_stripes(0, NULL) || pause_stripes(1, NULL)));
+        if (pausing && !sea_screen && !getenv("PH_NOPAUSEDIM"))
             for (int e = 0; e < 2; e++) {
                 int idx[128], n = pause_stripes(e, idx);
                 for (int k = 0; k < n; k++) g_obj_hide[e][idx[k] >> 5] |= 1u << (idx[k] & 31);
@@ -2542,7 +2786,13 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
     if (field && talking && shop_ui) shop_targets(); else { g_shop = 0; g_shop_picked = 0; g_nwares = 0; g_nhome = 0; g_shop_age = 0; }   /* only once the shopkeeper is serving */
     g_tap_frames = g_shop || talking ? 6 : 3;
     u32 dca; memcpy(&dca, &g_io9[0], 4);
-    int touch_2d = gpu_a_on_top() || !((dca & 8) && (dca & 0x100));   /* touch screen without the 3D view */
+    /* touch screen without the 3D view. A fight across both screens (Cyclok's arena, its Heart Container chest) draws
+     * the 3D on each screen in turn: on the top screen's frames the field looked like a 2D screen, so nothing was
+     * prompted there (nor the Heart Container chest's "Open", nor "Lift" over a bomb flower). The 3D on the touch screen
+     * in the last few frames counts */
+    static u64 bottom3d = ~0ull;
+    if (!gpu_a_on_top() && (dca & 8) && (dca & 0x100)) bottom3d = g_frames;
+    int touch_2d = bottom3d == ~0ull || g_frames - bottom3d > 2;
     /* (a panel of the game's own up while it holds the field: the shipyard's, with or
      * without a line from the shipwright waiting on it; not a page to turn) */
     int panel_talk = talking && !g_nchoice && ui_panel() && !msg_waiting();
@@ -2569,6 +2819,7 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
      * the Collection, which leave the field's 3D enabled underneath, nor in banners */
     u32 pcl = rd32(G_PLAYER_CTRL);
     int controls = in_ram(pcl) && rd8(pcl + 0x7C);
+    g_prompt_why = field | talking << 1 | nav_on << 2 | controls << 3 | (g_nscript != 0) << 4 | (g_appr.on != 0) << 5 | (touch_2d != 0) << 8 | (g_bar != 0) << 9 | (ui_panel() != 0) << 10 | (paused() != 0) << 11 | (g_shop != 0) << 12;   /* (tgt) */
     if (field && !talking && !nav_on && controls && g_nscript == 0 && !g_appr.on) {
         float sx, sy;
         if (g_grab.on) {
@@ -2577,7 +2828,7 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
         } else if (carrying()) {
             float px, pz, gx, gy, gz; player_pos(&px, &pz);
             if (gem_pedestal(&gx, &gy, &gz)) { if (world_screen(gx, gy + 1.3f, gz, &sx, &sy)) { g_prompt_x = sx; g_prompt_y = sy; g_prompt_verb = "Place"; } }
-            else if (world_screen(px, q12(rd32(G_PLAYER_POS + 4)) + 2.1f, pz, &sx, &sy)) { g_prompt_x = sx; g_prompt_y = sy; g_prompt_verb = k_verb[V_THROW]; }
+            else if (world_screen(px, q12(rd32(G_PLAYER_POS + 4)) + 2.1f, pz, &sx, &sy)) { g_prompt_x = sx; g_prompt_y = sy; g_prompt_verb = "Throw|Place"; }   /* (roll sets it down at his feet) */
         } else if (g_tgt.verb && g_tgt.verb != V_ATTACK && g_tgt_frames >= 2 && (lstate == 0 || lstate == 3)) {
             if (world_screen(g_tgt.x, g_tgt.y + g_tgt.head, g_tgt.z, &sx, &sy)) { g_prompt_x = sx; g_prompt_y = sy; g_prompt_verb = k_verb[g_tgt.verb]; }
         }
@@ -2848,9 +3099,14 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
     }
     if (g_appr.on && g_nscript == 0 && !*touch) {
         float px, pz; player_pos(&px, &pz);
-        float d = sqrtf((g_appr.x - px) * (g_appr.x - px) + (g_appr.z - pz) * (g_appr.z - pz));
+        if (g_appr.way) {   /* round the side first (a sign from behind) */
+            float wd = sqrtf((g_appr.wx - px) * (g_appr.wx - px) + (g_appr.wz - pz) * (g_appr.wz - pz));
+            if (wd < 0.35f || g_appr.frames > 90) g_appr.way = 0;
+        }
+        float gx = g_appr.way ? g_appr.wx : g_appr.x, gz = g_appr.way ? g_appr.wz : g_appr.z;
+        float d = sqrtf((gx - px) * (gx - px) + (gz - pz) * (gz - pz));
         int steer = fabsf(in.walk_x) > 0.3f || fabsf(in.walk_y) > 0.3f;
-        if (steer || talking || !field || ++g_appr.frames > 150) g_appr.on = 0;
+        if (steer || talking || !field || ++g_appr.frames > 220) g_appr.on = 0;
         else if (g_appr.turn > 0 || ((d < 0.07f || (g_appr.frames > 110 && d < 0.8f)) && g_appr.then.verb == V_GRAB && g_appr.turn == 0)) {
             /* face the block: a few frames of the pen just past it (he can't walk
              * into it), then the pen up */
@@ -2864,14 +3120,16 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
             }
             in.walk_x = in.walk_y = 0;
         }
-        else if (g_appr.then.verb != V_GRAB && (d < 0.25f || (g_appr.frames > 100 && d < 0.8f))) {
+        else if (g_appr.then.verb != V_GRAB && !g_appr.way && (d < 0.25f || (g_appr.frames > 100 && d < 0.8f))) {
             g_appr.on = 0;
-            for (int i = 0; i < 4; i++) add(0, 0, 0, 0);   /* a clear break before the tap */
+            for (int i = 0; i < 8; i++) add(0, 0, 0, 0);   /* a clear break before the tap (8 frames:
+                                                               * after this long a touch the game can miss
+                                                               * a shorter lift, see pen_up_first) */
             tap_cand(&g_appr.then);
         } else {
             /* the pen in the spot's direction, far enough from Link that he walks
              * (slowing down as he gets close) */
-            float ux = (g_appr.x - px) / d, uz = (g_appr.z - pz) / d;
+            float ux = (gx - px) / d, uz = (gz - pz) / d;
             float dist_u = 1.1f + fminf(d, 1.0f) * 1.2f;
             float sx, sy; to_screen(ux * dist_u, uz * dist_u, &sx, &sy);
             *touch = 1; *tx = (int)lroundf(fminf(fmaxf(sx, 12), 244)); *ty = (int)lroundf(fminf(fmaxf(sy, 12), 180));
@@ -2930,8 +3188,16 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
         u32 mp = msg_proc(); const char *f = NULL;
         int m = mp ? dialogue_message_at(rd32(mp + 0x12C), &f) : -1;
         static const int ask[] = { 0, 3, 4, 5, 6, 9, 19, 38 };
-        if (m >= 0 && f && !strcmp(f, "mainselect"))
+        /* and the notes that wait for a tap ("Copy complete.", "A file has been deleted.",
+         * the damaged-file notices ...): Action makes it (it did nothing). Not the lines
+         * shown beside buttons ("Choose a mode to play.", "Enter a name.": 11-16, 34, 39-42)
+         * nor "Copying..." / "Saving..." (1, 20, 29), where the buttons keep Action */
+        static const int page[] = { 2, 8, 17, 18, 21, 22, 23, 24, 25, 26, 27, 28, 30, 31, 32, 33, 35, 36, 37 };
+        if (m >= 0 && f && !strcmp(f, "mainselect")) {
             for (unsigned i = 0; i < sizeof ask / sizeof *ask; i++) if (ask[i] == m) fs_msg = 1;
+            for (unsigned i = 0; i < sizeof page / sizeof *page; i++) if (page[i] == m) fs_msg = 1;
+        }
+        if (getenv("PH_FSMSG")) { static int lastm = -2; if (m != lastm) { fprintf(stderr, "FSMSG %s %d frame %llu\n", f ? f : "-", m, (unsigned long long)g_frames); lastm = m; } }
     }
     if (fs_msg) {   /* the answers are bubbles on the touch screen, as in dialogue */
         static int prev_dir, was;
@@ -2948,6 +3214,7 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
         *keys |= 0xC0;
         if (g_nchoice && !*touch && in.action && !prev.action) tap(g_cx[g_choice_sel], g_cy[g_choice_sel]);
         else if (g_nchoice && !*touch && in.roll && !prev.roll) tap(g_cx[g_nchoice - 1], g_cy[g_nchoice - 1]);   /* back: the last answer (No) */
+        else if (!g_nchoice && !*touch && g_nscript == 0 && in.action && !prev.action) tap(128, 150);   /* a page with no answers: on (a tap on its box) */
     }
     /* no buttons to move between here: no ring (at sea the branch below that clears it is
      * skipped for the ship, so a ring from the pause screen stayed on the sailing screen) */
@@ -2989,9 +3256,17 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
                 int gp = gem_pedestal(&gx, &gy, &gz), ws = gp && world_screen(gx, gy, gz, &sx, &sy);
                 if (getenv("PH_GEMLOG")) { float px, pz; player_pos(&px, &pz); fprintf(stderr, "[gem] held %08x ped %d at %.2f %.2f %.2f screen %d %.0f %.0f link %.2f %.2f s %.0f %.0f\n", carried_actor() ? rd32(carried_actor() + 4) : 0, gp, gx, gy, gz, ws, sx, sy, px, pz, g_lsx, g_lsy); }
                 if (ws) { tap(sx, sy); }
-                else { if (find_enemy(6.0f, &ex, &ez)) to_screen(ex, ez, &sx, &sy);
-                else to_screen(sinf(f) * 3.0f, cosf(f) * 3.0f, &sx, &sy);
-                tap(sx, sy - 6); }
+                else if (find_enemy(6.0f, &ex, &ez)) { to_screen(ex, ez, &sx, &sy); tap(sx, sy - 6); }
+                else {
+                    /* the DS throws as far as the tap is from Link, up to the screen's edge (measured in the
+                     * Temple of Wind: a tap 2 units ahead lands 1.1 units out, 3 units 1.7, the screen's top
+                     * edge 2.5, then it rolls on): the first puzzle there needs a bomb thrown over a gap to
+                     * a row of bomb flowers, which a tap 3 units ahead dropped into the gap (reported
+                     * 2026-12-14). So the tap goes as far ahead as the touch screen reaches, up to 8 units,
+                     * kept off its edges and the item icon in the top right corner. */
+                    float bx, by; throw_point(f, &bx, &by);
+                    tap(bx, by);
+                }
             }
             else if (g_tgt.verb) {
                 Cand c = g_tgt;
@@ -3003,6 +3278,15 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
                     if (along < 0.45f || side > along * 1.2f + 0.3f) {
                         g_appr.on = 1; g_appr.frames = 0; g_appr.turn = 0; g_appr.then = c;
                         g_appr.x = c.x + c.front_x * 1.1f; g_appr.z = c.z + c.front_z * 1.1f;
+                        /* from behind (or level with it) the straight way to the front runs into
+                         * the sign itself, and Link pushed against its back until the walk gave
+                         * up: so round its side first, the side he is on */
+                        g_appr.way = 0;
+                        if (along < 0.3f) {
+                            float qx = c.front_z, qz = -c.front_x, sgn = rx * qx + rz * qz >= 0 ? 1.0f : -1.0f;
+                            g_appr.way = 1;
+                            g_appr.wx = c.x + sgn * qx * 1.3f + c.front_x * 0.4f; g_appr.wz = c.z + sgn * qz * 1.3f + c.front_z * 0.4f;
+                        }
                     } else tap_cand(&c);
                 } else if (c.verb == V_GRAB) {
                     /* blocks are held from the middle of a face: line up first */
@@ -3046,6 +3330,26 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
         if ((s.keys & STEP_STOP_IF_ROLLING) && link_state() == 4) { script_clear(); s.touch = 0; s.keys = 0; }
         if (s.touch) { *touch = 1; *tx = s.x; *ty = s.y; }
         *keys &= (u16)~(s.keys & 0x3FF);
+    } else if (!*touch && (in.walk_x || in.walk_y) && field && direct_move() &&
+               /* only while the player has Link (PlayerControl +0x7C): in a scene (a locked door
+                * opening) the game keeps asking his move state, and the stick made him run on
+                * the spot */
+               ({ u32 pcx = rd32(G_PLAYER_CTRL); in_ram(pcx) && rd8(pcx + 0x7C); }) &&
+               /* nor while he is caught (LinkStateDamage: swallowed by a sandworm, stuck in a gel,
+                * frozen): the game wants the stylus rubbed over him ("RUB!"), which the pen walk
+                * below does as the stick is shaken; with no pen there was no way out */
+               link_state() != 5 && link_state() != 6) {
+        /* direct movement (above): no pen. The same ground direction and speed curve as the pen walk
+         * below (the stick's x / y are the ground's x / z there too; the pen stood 34 + 56 * tilt px
+         * from Link and the game's speed is (distance / 80)^2) */
+        float m = sqrtf(in.walk_x * in.walk_x + in.walk_y * in.walk_y);
+        float wx = in.walk_x / m, wz = in.walk_y / m;
+        if (m > 1) m = 1;
+        float d = (34.0f + 56.0f * m) / 80.0f, sp = d * d;
+        if (sp > 1) sp = 1;
+        g_dm_on = 1; g_dm_speed = (u32)lrintf(sp * 4096.0f);
+        g_dm_ang = (u16)(s32)lrintf(atan2f(wx, wz) * (65536.0f / 6.2831853f));
+        g_walk_down = 0;
     } else if (!*touch && (in.walk_x || in.walk_y) && field) {
         /* walking: Link walks toward the ground point under the stylus, and his speed
          * comes from how far the stylus is from him ON THE SCREEN (measured: speed
@@ -3080,9 +3384,65 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
         { static float fx = -1; if (fx < 0) { const char *e = getenv("PH_WALKPX"); fx = e ? (float)atof(e) : 0; } if (fx > 0 && t > fx) t = fx; }
         *touch = 1; *tx = (int)lroundf(g_lsx + dx * t); *ty = (int)lroundf(g_lsy + dy * t);
         *tx = *tx < 0 ? 0 : *tx > 255 ? 255 : *tx; *ty = *ty < 0 ? 0 : *ty > 191 ? 191 : *ty;
-        g_walk_down++;
+        /* The pen stays down while walking, so a turn of the stick makes it jump. To the
+         * game (PlayerControl, ov000 020b0b0c) a stylus that moves fast after being held
+         * more than 21 frames is a slash (CheckTouchFast and mTouchSlowDuration > 21), and
+         * one released within 21 frames is a tap: so Link swung his sword when the stick
+         * changed direction during a walk. A big jump therefore goes: straight there while
+         * the touch is young (no slash yet), as a lift and a fresh touch once it is old
+         * enough that lifting is no tap, and in between the pen waits a few frames. */
+        {   static int ppx, ppy, qx, qy, lift; static u64 ppf, qf;   /* (the pen a frame and two frames ago: the game samples it every other frame) */
+            static int jump = -1, nl; if (jump < 0) { const char *e = getenv("PH_JUMPPX"); jump = e ? atoi(e) : 20; e = getenv("PH_LIFTN"); nl = e ? atoi(e) : 4; }
+            u32 pc = rd32(G_PLAYER_CTRL); int age = in_ram(pc) ? (s16)rd16(pc + 0x60) : 0;
+            int cont = g_walk_down > 0 && g_prev_touch && ppf + 1 == g_frames;
+            int dxp = *tx - ppx, dyp = *ty - ppy, dxq = *tx - qx, dyq = *ty - qy;
+            int big = dxp * dxp + dyp * dyp > jump * jump || (qf + 2 == g_frames && dxq * dxq + dyq * dyq > jump * jump);
+            static int mode = -1; if (mode < 0) { const char *e = getenv("PH_JUMPMODE"); mode = e ? atoi(e) : 0; }
+            if (lift > 0) { lift--; *touch = 0; }
+            else if (jump > 0 && cont && mode == 1 && (age > 12 || g_walk_down > 12) && (dxp * dxp + dyp * dyp > jump * jump)) {
+                /* (tried, PH_JUMPMODE=1: the point slides round Link at most `jump` px a frame,
+                 * no new touch. It brought the swings back (12 and 15 in the random-stick test,
+                 * 0 with the lift): the game's pen speed reads a back-and-forth of 15 px as 0.9,
+                 * so its fast-stroke rule is about direction, not distance) */
+                float lx = g_lsx, ly = g_lsy, ax = ppx - lx, ay = ppy - ly, bx = *tx - lx, by = *ty - ly;
+                float r0 = sqrtf(ax * ax + ay * ay), r1 = sqrtf(bx * bx + by * by);
+                float nx, ny;
+                if (r0 < 6 || r1 < 6) {   /* (through the middle: a straight step) */
+                    float d = sqrtf((float)(dxp * dxp + dyp * dyp)), t = jump / d;
+                    nx = ppx + dxp * t; ny = ppy + dyp * t;
+                } else {
+                    float a0 = atan2f(ay, ax), da = atan2f(by, bx) - a0;
+                    while (da > 3.14159265f) da -= 6.2831853f;
+                    while (da < -3.14159265f) da += 6.2831853f;
+                    float dist = sqrtf((r1 - r0) * (r1 - r0) + (0.5f * (r0 + r1) * da) * (0.5f * (r0 + r1) * da)), t = dist > jump ? jump / dist : 1;
+                    float r = r0 + (r1 - r0) * t, a = a0 + da * t;
+                    nx = lx + cosf(a) * r; ny = ly + sinf(a) * r;
+                }
+                *tx = (int)lroundf(nx); *ty = (int)lroundf(ny);
+            }
+            else if (jump > 0 && cont && big && mode == 0) {
+                /* (the pen's own frames down, g_walk_down, as well as the game's timer: for a frame
+                 * or two after a new touch the timer still holds the last touch's age) */
+                if (age >= 21 && g_walk_down >= WALK_MIN_DOWN) { lift = nl - 1; *touch = 0; }
+                else if (age > 12 || g_walk_down > 12) { *tx = ppx; *ty = ppy; }   /* (wait: too old to jump, too young to lift) */
+            }
+            if (*touch) { qx = ppx; qy = ppy; qf = ppf; ppx = *tx; ppy = *ty; ppf = g_frames; g_pen_x = *tx; g_pen_y = *ty; } else { g_walk_down = 0; ppf = qf = 0; goto walk_lifted; }
+        }
+        /* and the game's stroke history (PlayerControl +0xD0 -> TouchGesture: +4 "a circle was
+         * drawn", 14 samples at +0x10 / +0x2C / +0x48) is cleared as its ResetTouchHistory
+         * (ov000 020a929c) does while the stick walks: a stick spun round fast draws a circle
+         * round Link, which is the spin attack. The spin has its own button. */
+        {   static int on = -1; if (on < 0) { const char *e = getenv("PH_GESTRESET"); on = !(e && *e == '0'); }
+            u32 pc = rd32(G_PLAYER_CTRL), gp = in_ram(pc) ? rd32(pc + 0xD0) : 0, tg = in_ram(gp) ? rd32(gp) : 0;
+            if (on && in_ram(tg)) {
+                wr8(tg + 4, 0);
+                for (int i = 0; i < 14; i++) { wr16(tg + 0x10 + 2 * i, 0); wr16(tg + 0x2C + 2 * i, 0x80); wr16(tg + 0x48 + 2 * i, 0x60); }
+            }
+        }
+        g_walk_down++; g_walk_mark = 1;
         { static int lg = -1; if (lg < 0) lg = getenv("PH_WALKLOG") != NULL;
           if (lg && g_frames % 10 == 0) { u32 pc = rd32(G_PLAYER_CTRL); fprintf(stderr, "[walk] link %.1f,%.1f want %.1f,%.1f r %.1f t %.1f pen %d,%d m %.1f %.1f %.1f %.1f gamedist %.1f\n", g_lsx, g_lsy, sx, sy, r, t, *tx, *ty, g_m[0], g_m[1], g_m[2], g_m[3], in_ram(pc) ? q12(rd32(pc + 0x58)) : -1.0f); } }
+        walk_lifted:;
     } else if (!*touch && field && g_walk_down > 0 && g_walk_down < WALK_MAX_HOLD && g_prev_touch &&
                (g_walk_down < WALK_MIN_DOWN || walk_touch_young())) {
         /* the stick let go soon after it began a walk (a flick): lifting the pen now
@@ -3093,12 +3453,12 @@ void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
          * it is no longer a tap; touch actions only come from their buttons. */
         *touch = 1; *tx = (int)lroundf(g_lsx); *ty = (int)lroundf(g_lsy);
         *tx = *tx < 0 ? 0 : *tx > 255 ? 255 : *tx; *ty = *ty < 0 ? 0 : *ty > 191 ? 191 : *ty;
-        g_walk_down++;
+        g_walk_down++; g_walk_mark = 1;
     } else g_walk_down = 0;
     if (!*touch) g_walk_down = 0;
     if (*touch) g_pen_last = g_frames;
     { static int lg = -1; if (lg < 0) lg = getenv("PH_TAPLOG") != NULL;
-      if (lg && (*touch || g_prev_touch || g_nscript)) { u32 pc = rd32(0x027E0FB8u); fprintf(stderr, "[pen] f%llu %d %d,%d script %d/%d walk %d age %d lstate %d\n", (unsigned long long)g_frames, *touch, *tx, *ty, g_pos, g_nscript, g_walk_down, in_ram(pc) ? (s16)rd16(pc + 0x60) : -1, link_state()); } }
+      if (lg && (*touch || g_prev_touch || g_nscript)) { u32 pc = rd32(0x027E0FB8u); fprintf(stderr, "[pen] f%llu %d %d,%d script %d/%d walk %d age %d lstate %d link %.0f,%.0f speed %.2f slow %d fastt %d fast %d\n", (unsigned long long)g_frames, *touch, *tx, *ty, g_pos, g_nscript, g_walk_down, in_ram(pc) ? (s16)rd16(pc + 0x60) : -1, link_state(), g_lsx, g_lsy, in_ram(pc) ? q12(rd32(pc + 0x5C)) : -1.0f, in_ram(pc) ? (s16)rd16(pc + 0x62) : -1, in_ram(pc) ? (s16)rd16(pc + 0x64) : -1, in_ram(pc) ? rd8(pc + 0x76) : -1); } }
     if (g_name_on && *touch && !g_prev_touch) {   /* Caps and Shift, whoever pressed them */
         const NameKey *k = name_key_at(*tx, *ty);
         if (k && k->c == NK_CAPS) g_caps ^= 1;
@@ -3120,7 +3480,8 @@ int assist_targets_text(char *out, int n) {
 
 /* debug: the target and nearby typed map objects */
 int assist_target_text(char *out, int n) {
-    int k = snprintf(out, (size_t)n, "tgt %s %08x %.1f,%.1f frames %d state %d", k_verb[g_tgt.verb], g_tgt.ref, g_tgt.x, g_tgt.z, g_tgt_frames, link_state());
+    int k = snprintf(out, (size_t)n, "tgt %s %08x %.1f,%.1f frames %d state %d prompt %s on %d at %.0f,%.0f why %x", k_verb[g_tgt.verb], g_tgt.ref, g_tgt.x, g_tgt.z, g_tgt_frames, link_state(),
+                     g_prompt_verb ? g_prompt_verb : "-", g_prompt_on, g_prompt_x, g_prompt_y, g_prompt_why);
     float px, pz; player_pos(&px, &pz);
     u32 mgr = rd32(0x027E0F68u);
     if (in_ram(mgr)) {
@@ -3130,11 +3491,24 @@ int assist_target_text(char *out, int n) {
             if (!in_ram(o)) continue;
             float x = q12(rd32(o + 0x18)), z = q12(rd32(o + 0x20));
             if (fabsf(x - px) + fabsf(z - pz) < 4) k += snprintf(out + k, (size_t)(n - k), " [T%d %.1f,%.1f]", mapobj_type(o), x, z);
+            else if (getenv("PH_OBJALL")) k += snprintf(out + k, (size_t)(n - k), " [T%d %.1f,%.1f]", mapobj_type(o), x, z);   /* (tests: every object) */
+            else if (getenv("PH_TGTALL")) {   /* (tests: every readable object on the map, with its facing) */
+                int t = mapobj_type(o);
+                if (t == 31 || t == 35 || t == 148) k += snprintf(out + k, (size_t)(n - k), " [T%d %.2f,%.2f,%.2f a%d %08x]", t, x, q12(rd32(o + 0x1C)), z, rd8(o + 0x2E) & 15, o);
+            }
         }
     }
     return k;
 }
 
+/* the port's touch layer for this frame (assist_apply_inner), and whose pen is down (g_walk_pen, above) */
+void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
+    int user = *touch;   /* (the mouse or the pointer, before the port's own) */
+    g_walk_mark = 0; g_dm_on = 0;
+    assist_apply_inner(keys, ext, touch, tx, ty);
+    if (*touch) g_walk_pen = !user && g_walk_mark;
+    else if (g_pos < g_nscript) g_walk_pen = 0;   /* (a button's script: its lift and strokes are its own) */
+}
 /* a save state was loaded (state.c): the button layer's memory isn't in states (runtime/link_order.mk), so what
  * was under way here (a gesture half played, the focus) belongs to the moment before the load and goes */
 void assist_st_state_loaded(void);

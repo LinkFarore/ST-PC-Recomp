@@ -25,7 +25,8 @@ extern int g_mini_size;   /* single.c: the corner map's size, 0 smallest .. 4 la
 const char *single_minimap_size_name(int i);
 
 static const char *k_layouts[] = {"Focus", "Stacked", "Side by side", "Single screen"};
-static const char *k_prompts[] = {"Automatic", "Keyboard", "Xbox", "PlayStation"};
+static const char *k_prompts[] = {"Automatic", "Keyboard", "Xbox", "PlayStation", "Nintendo"};
+#define N_PROMPTS 5
 
 static int clampi(int v, int a, int b) { return v < a ? a : v > b ? b : v; }
 /* the button names: automatic follows the device last used */
@@ -33,6 +34,7 @@ static void prompts_apply(void) {
     if (g_prompt_mode == 1) dialogue_set_scheme(DLG_KBM);
     else if (g_prompt_mode == 2) dialogue_set_scheme(DLG_XBOX);
     else if (g_prompt_mode == 3) dialogue_set_scheme(DLG_PS);
+    else if (g_prompt_mode == 4) dialogue_set_scheme(DLG_NS);
 }
 static void set_layout(int l) {
     g_layout = layout_for_game(l & 3); g_single = g_layout == LAYOUT_SINGLE;
@@ -73,9 +75,11 @@ static void settings_apply(void) {
     hostmic_choose(setting_get("microphone_device", ""));
     hostmic_set(g_mic_on, g_mic_gain);
     const char *p = setting_get("button_prompts", NULL);
-    if (p) for (int i = 0; i < 4; i++) if (!strcmp(p, k_prompts[i])) g_prompt_mode = i;
+    if (p) for (int i = 0; i < N_PROMPTS; i++) if (!strcmp(p, k_prompts[i])) g_prompt_mode = i;
+    if (!getenv("PH_NSLAYOUT")) { const char *l = setting_get("switch_pad_layout", NULL); g_ns_layout = l && !strcmp(l, "Nintendo style"); padbind_set_ns_layout(g_ns_layout); }
     prompts_apply();
     g_deadzone = setting_int("stick_dead_zone", 22);
+    { extern int g_direct_move; if (!getenv("PH_DIRECT")) g_direct_move = setting_int("direct_movement", 1) ? 1 : 0; }
     g_sea_cam_invert = setting_int("sea_camera_inverted", 0);
     { extern int g_rumble; g_rumble = setting_int("rumble", 0); }
     g_sea_cam_speed = setting_int("sea_camera_speed", 100);
@@ -119,8 +123,10 @@ static void settings_store(void) {
     setting_set_int("microphone", g_mic_on);
     setting_set_int("microphone_sensitivity", g_mic_gain);
     setting_set("microphone_device", hostmic_chosen());
-    setting_set("button_prompts", k_prompts[g_prompt_mode & 3]);
+    setting_set("button_prompts", k_prompts[g_prompt_mode % N_PROMPTS]);
+    setting_set("switch_pad_layout", g_ns_layout ? "Nintendo style" : "Xbox style");
     setting_set_int("stick_dead_zone", g_deadzone);
+    { extern int g_direct_move; if (g_direct_move >= 0) setting_set_int("direct_movement", g_direct_move); }
     setting_set_int("sea_camera_inverted", g_sea_cam_invert);
     { extern int g_rumble; setting_set_int("rumble", g_rumble); }
     setting_set_int("sea_camera_speed", g_sea_cam_speed);
@@ -188,7 +194,7 @@ enum {
     R_LAYOUT, R_WIDE, R_FULL, R_HDSCALE, R_GL3D, R_TEXFILTER, R_FRAMERATE, R_SMOOTH, R_MINIMAP, R_MINISIZE, R_TEXPACK, R_TEXDUMP, R_FPS, R_ONECAM, R_VSYNC, R_PRESENT,
     R_VOLUME, R_MUSIC, R_SFX, R_MUTE, R_MUTEBG, R_MIC, R_MICDEV, R_MICGAIN,
     R_PAGE, R_BIND, R_RESETBINDS,
-    R_PROMPTS, R_DEADZONE, R_SEACAM, R_SEACAMSPD, R_KEYS, R_PADS, R_RUMBLE,
+    R_PROMPTS, R_NSLAYOUT, R_DEADZONE, R_MOVEMENT, R_SEACAM, R_SEACAMSPD, R_KEYS, R_PADS, R_RUMBLE,
     R_TEXTSPD, R_PORT, R_SAILSPD, R_TOKTIMER, R_FREECAM, R_ZELDAMOVE,
     R_BACK, R_RESUMEQ, R_SLOT, R_SAVESTATE, R_LOADSTATE, R_PROFILE, R_IMPORT, R_DEVTOOLS, R_UPDATES, R_AUTOUPDATE, R_QUIT,
     R_GOTO, R_GIVE, R_REFILL, R_EQUIP,
@@ -222,7 +228,7 @@ static void menu_rows(MenuView *v) {
         ROW(R_TEXDUMP, "Save textures", "Writes every texture the game draws to textures/dump, to start a texture pack from.", 1, "%s", g_tex_dump ? "On" : "Off");
         ROW(R_FPS, "Frame counter", "Frames per second at the top of the picture, and where each frame's time goes (F10 also switches). The game runs at 60.", 1, "%s", g_show_fps ? "Shown" : "Hidden");
         { extern int g_one_camera;
-          ROW(R_ONECAM, "Two-screen scenes", "Fights and scenes the DS shows across both screens. Seam camera: one camera aimed where the two screens meet, drawing only what the game drew for it (no seam, nothing doubled). One camera: the lower camera widened, with what only the upper screen showed added. Two halves: the DS's two pictures put together.", 1, "%s",
+          ROW(R_ONECAM, "Two-screen scenes", "Scenes the DS shows on both screens. Seam camera: one view aimed where the screens meet. One camera: the lower view widened, with what only the upper screen showed. Two halves: the DS's two pictures joined.", 1, "%s",
               g_one_camera == 2 ? "Seam camera" : g_one_camera ? "One camera" : "Two halves (DS)"); }
         ROW(R_VSYNC, "V-sync", "Each picture waits for the monitor, so the picture never tears. Off: shown at once (a little less delay; may tear).", 1, "%s", g_vsync ? "On" : "Off");
         ROW(R_PRESENT, "Window drawn by", "The graphics card (OpenGL) keeps the 3D picture on the card: the fastest. Compatible is the older way, if the picture looks wrong. Takes effect the next time the game starts.", 1, "%s",
@@ -261,7 +267,7 @@ static void menu_rows(MenuView *v) {
     case TAB_CONTROLS:
         if (g_keys_page >= 4) {
             const int *pg = k_pad_pages[g_keys_page - 4];
-            int ps = g_prompt_mode == 3 || (g_prompt_mode == 0 && dialogue_scheme() == DLG_PS);
+            int ps = g_prompt_mode == 3 ? 1 : g_prompt_mode == 4 ? 2 : g_prompt_mode == 0 ? dlg_pad_style(dialogue_scheme()) : 0;   /* name style */
             ROW(R_PAGE, "Controller buttons", "Left / right: the other pages. Enter or B: back to the controls.", 1, "page %d of 3", g_keys_page - 3);
             for (int i = 0; pg[i] >= 0; i++)
                 ROW(R_BIND, padbind_label(pg[i]), "A (or click), then press the new button; Guide or Esc cancels. An action that had that button gets this one's old button.",
@@ -278,9 +284,12 @@ static void menu_rows(MenuView *v) {
             if (g_keys_page == 3) ROW(R_RESETBINDS, "Reset all keys", "Every key back to how the game came.", 0, "%s", "");
             break;
         }
-        ROW(R_PROMPTS, "Button prompts", "Which buttons the game's text and prompts show. Automatic follows what you last pressed.", 1, "%s", k_prompts[g_prompt_mode & 3]);
+        ROW(R_PROMPTS, "Button prompts", "Which buttons the text and prompts show. Automatic follows what you last pressed. Nintendo: a Switch pad's own letters.", 1, "%s", k_prompts[g_prompt_mode % N_PROMPTS]);
+        ROW(R_NSLAYOUT, "Switch pad layout", "Switch pads only. Nintendo style: A (right) does Action and Select, B (bottom) Roll and Back, as on a Switch. Xbox style: as an Xbox pad has them.", 1, "%s", g_ns_layout ? "Nintendo style" : "Xbox style");
         ROW(R_DEADZONE, "Stick dead zone", "How far a stick must move before Link does. Raise it if he drifts.", 1, "%d%%", g_deadzone);
         if (ph) {
+            extern int g_direct_move;
+            ROW(R_MOVEMENT, "Movement", "Direct: the stick walks Link through the game's own walking: exact directions, quicker stops, quicker Sword and Roll. Simulated touch: an invisible stylus held where the stick points, as up to 0.9.5.", 1, "%s", g_direct_move != 0 ? "Direct" : "Simulated touch");
             ROW(R_SEACAM, "Sea camera", "Which way the right stick (Q / W) turns the camera at sea.", 1, "%s", g_sea_cam_invert ? "Inverted" : "Normal");
             ROW(R_SEACAMSPD, "Sea camera speed", "How fast the camera turns round the ship.", 1, "%d%%", g_sea_cam_speed);
         }
@@ -291,7 +300,7 @@ static void menu_rows(MenuView *v) {
     case TAB_GAMEPLAY:
         ROW(R_TEXTSPD, "Text speed", "How fast messages are written out. The action button still finishes a line at once.", 1, "%s", k_text_speeds[g_text_speed % 3]);
         if (!ph) { extern int g_zelda_drawn;
-            ROW(R_ZELDAMOVE, "Phantom Zelda", g_zelda_drawn ? "Default move: hold the Zelda key and steer to draw her path, as on the DS. Let go and she walks it while you move Link." :
+            ROW(R_ZELDAMOVE, "Phantom Zelda", g_zelda_drawn ? "Default move: press the Zelda key, then steer to draw her path, as on the DS (or hold the key and steer). Let go of the stick and she walks it while you move Link." :
                 "Free move: a press of the Zelda key gives her the stick and another gives it back. For puzzles where both must move at once, use Default move.", 1, "%s", g_zelda_drawn ? "Default move" : "Free move"); }
         if (ph) {
             ROW(R_PORT, "Leaving port", "Sail straight off (steer with the stick), or draw a route on the chart first as on the DS.", 1, "%s", g_keep_chart ? "Show the route chart" : "Sail straight off");
@@ -425,8 +434,13 @@ static int menu_change(MenuView *v, int dir) {
     case R_RESETBINDS: if (!dir) { if (g_keys_page >= 4) padbind_defaults(); else keybind_defaults(); } return ACT_NONE;
     case R_KEYS: if (!dir) { g_keys_page = 1; v->cursor = 0; } return ACT_NONE;
     case R_PADS: if (!dir) { g_keys_page = 4; v->cursor = 0; } return ACT_NONE;
-    case R_PROMPTS: g_prompt_mode = (g_prompt_mode + step + 4) % 4; if (g_prompt_mode == 0) dialogue_set_scheme(g_kbm_used ? DLG_KBM : DLG_XBOX); prompts_apply(); break;
+    case R_PROMPTS: g_prompt_mode = (g_prompt_mode + step + N_PROMPTS) % N_PROMPTS;
+        if (g_prompt_mode == 0) { SDL_GameController *pad = NULL; for (int i = 0; i < MAX_PADS && !pad; i++) pad = g_pads[i];
+                                  dialogue_set_scheme(g_kbm_used || !pad ? DLG_KBM : pad_scheme(pad)); }
+        prompts_apply(); break;
+    case R_NSLAYOUT: g_ns_layout ^= 1; padbind_set_ns_layout(g_ns_layout); break;
     case R_DEADZONE: g_deadzone = dir ? clampi(g_deadzone + 4 * dir, 6, 50) : (g_deadzone >= 50 ? 6 : g_deadzone + 4); break;
+    case R_MOVEMENT: { extern int g_direct_move; g_direct_move = g_direct_move != 0 ? 0 : 1; } break;
     case R_SEACAM: g_sea_cam_invert ^= 1; break;
     case R_SEACAMSPD: g_sea_cam_speed = dir ? clampi(g_sea_cam_speed + 25 * dir, 25, 250) : (g_sea_cam_speed >= 250 ? 25 : g_sea_cam_speed + 25); break;
     case R_RUMBLE: { extern int g_rumble; g_rumble ^= 1;
@@ -525,6 +539,7 @@ static void menu_run(void) {
     g_keys_page = 0; g_capture = g_pcapture = -1;
     static int last_tab;
     v.tab = g_menu_test ? g_menu_test_tab : last_tab;
+    if (g_menu_test && getenv("PH_MENUROW")) v.cursor = atoi(getenv("PH_MENUROW"));   /* (the harness: which row is chosen) */
     int test_n = 0;
     menu_backdrop();
     SDL_StartTextInput();
@@ -582,6 +597,7 @@ static void menu_run(void) {
             case SDL_CONTROLLERBUTTONDOWN:
                 g_pad_activity_frame = (u32)g_frames;
                 if (g_capture >= 0) { g_capture = -1; break; }
+                ev.cbutton.button = (Uint8)pad_btn(SDL_GameControllerFromInstanceID(ev.cbutton.which), ev.cbutton.button);   /* (the Nintendo layout) */
                 if (g_pcapture >= 0) {   /* a new button for an action */
                     if (ev.cbutton.button != SDL_CONTROLLER_BUTTON_GUIDE && ev.cbutton.button < PS_LT) padbind_assign(g_pcapture, ev.cbutton.button);
                     g_pcapture = -1;

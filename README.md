@@ -54,7 +54,7 @@ All controls: [docs/CONTROLS.txt](docs/CONTROLS.txt) (also in the release as CON
 <p align="center"><img src="docs/images/compare-railmap.jpg" alt="The rail map with waypoints, by buttons" width="100%"></p>
 <p align="center"><img src="docs/images/compare-boss.jpg" alt="A two-screen boss scene as one view" width="100%"></p>
 
-## Download and play (Windows)
+## Download and play
 
 1. Download the latest `Spirit-Tracks-PC-v*-windows-x64.zip` from
    [Releases](https://github.com/LinkFarore/ST-PC-Recomp/releases) and unzip it anywhere.
@@ -70,7 +70,11 @@ Settings: **Esc**, the controller's Guide / PS button, or Back + Start. Updates:
 Game > Updates. If something goes wrong, run `Run self-test.bat` and attach the `selftest`
 folder and `st-native.log` to an [issue](https://github.com/LinkFarore/ST-PC-Recomp/issues).
 
-Linux: build it yourself (below); the program and controls are the same.
+**Linux** (64-bit, glibc 2.38 or newer: Ubuntu 24.04, Fedora 39, Debian 13, Arch or later; SDL2):
+download `Spirit-Tracks-PC-v*-linux-x64.zip` from the same page, unzip it, put your files next to
+`st-native` as above and double-click it (or run `./st-native`). Its `README.txt` says how to add SDL2
+if it's missing. Updates: download the new zip and replace the two programs. Older systems: build it
+yourself (below); the program and controls are the same.
 
 ## Building from your own game
 
@@ -94,12 +98,13 @@ and [docs/RUNTIME.md](docs/RUNTIME.md).
   Overlays that share an address are told apart at run time.
 - `runtime/` replaces the DS: memory and I/O, both 2D engines, the 3D engine (in software or on
   the graphics card), sound, the game card and its save, timers, DMA and IPC. The DS's second
-  processor (ARM7) runs its own code on an embedded [Unicorn](https://www.unicorn-engine.org/) CPU.
+  processor (ARM7) runs its own code too: compiled at build time where test runs reached it
+  (`recomp/arm7gen.py`), on the port's own ARM interpreter elsewhere (`runtime/src/armcore.c`).
 - `runtime/src/single.c` composes the one-screen picture; `runtime/src/assist_st.c` turns
   buttons into the touches the game expects (it reads where things are from the game's own
   memory: actors, map objects, the camera, the rail map's tracks).
 - The playtest harness (`tools/harness/st_playthrough.py`) plays segments of the game with port
-  inputs only (no mouse) and checks each step: 16 segments, from the title to the rabbits, the
+  inputs only (no mouse) and checks each step: 18 segments, from the title to the rabbits, the
   Goron Target Range and route waypoints.
 
 The notebook of findings (what each DS behaviour turned out to be, and how the port handles it)
@@ -130,4 +135,5 @@ trademarks of Nintendo.
 
 The zeldaret/st decompilation team, whose symbol and layout data the translator reads;
 StraDaMa's D-Pad Patch, which showed which fields of Link's touch control a stick can drive;
-the Unicorn, SDL, stb, hqx and dsd projects; and melonDS, used as the reference in tests.
+the Unicorn project (the ARM7 ran on it up to 0.9.1), the SDL, stb, hqx and dsd projects; and
+melonDS, used as the reference in tests.

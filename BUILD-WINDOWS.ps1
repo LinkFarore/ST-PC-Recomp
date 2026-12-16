@@ -27,7 +27,6 @@ $DsdVersion = "v0.12.0"
 $PyVersion = "3.12.7"
 $GccZip = "https://github.com/brechtsanders/winlibs_mingw/releases/download/16.2.0posix-14.0.0-ucrt-r1/winlibs-x86_64-posix-seh-gcc-16.2.0-mingw-w64ucrt-14.0.0-r1.zip"
 $SdlVersion = "2.32.10"
-$UnicornVersion = "2.1.4"
 
 function Say($n, $text) { Write-Host ""; Write-Host "== $n  $text" -ForegroundColor Cyan }
 function Fail($text) { Write-Host ""; Write-Host $text -ForegroundColor Red; Read-Host "Press Enter to close"; exit 1 }
@@ -86,8 +85,8 @@ try {
         Fetch "https://bootstrap.pypa.io/get-pip.py" "$Work\dl\get-pip.py"
         & $Py "$Work\dl\get-pip.py" --no-warn-script-location | Out-Null
     }
-    & $Py -m pip install --quiet --no-warn-script-location pyyaml "unicorn==$UnicornVersion"
-    if ($LASTEXITCODE -ne 0) { Fail "pip couldn't install pyyaml / unicorn." }
+    & $Py -m pip install --quiet --no-warn-script-location pyyaml
+    if ($LASTEXITCODE -ne 0) { Fail "pip couldn't install pyyaml." }
 
     Say "3/7" "GCC (WinLibs, portable)"
     Fetch $GccZip "$Work\dl\gcc.zip"
@@ -95,19 +94,11 @@ try {
     $GccBin = (Get-ChildItem -Path "$Work\gcc" -Recurse -Filter gcc.exe | Select-Object -First 1).DirectoryName
     $env:PATH = "$GccBin;$env:PATH"
 
-    Say "4/7" "SDL $SdlVersion and Unicorn $UnicornVersion"
+    Say "4/7" "SDL $SdlVersion"
     Fetch "https://github.com/libsdl-org/SDL/releases/download/release-$SdlVersion/SDL2-devel-$SdlVersion-mingw.zip" "$Work\dl\sdl.zip"
     Unzip "$Work\dl\sdl.zip" "$Work\sdl"
     $Sdl = (Get-ChildItem -Path "$Work\sdl" -Recurse -Directory -Filter x86_64-w64-mingw32 | Select-Object -First 1).FullName
-    $UcPkg = & $Py -c "import unicorn, os; print(os.path.dirname(unicorn.__file__))"
-    $UcDll = (Get-ChildItem -Path $UcPkg -Recurse -Filter unicorn.dll | Select-Object -First 1).FullName
-    $UcInc = (Get-ChildItem -Path $UcPkg -Recurse -Directory -Filter include -ErrorAction SilentlyContinue | Where-Object { Test-Path "$($_.FullName)\unicorn\unicorn.h" } | Select-Object -First 1).FullName
-    if (-not $UcInc) {   # headers from the Unicorn source release
-        Fetch "https://github.com/unicorn-engine/unicorn/archive/refs/tags/$UnicornVersion.zip" "$Work\dl\unicorn-src.zip"
-        Unzip "$Work\dl\unicorn-src.zip" "$Work\unicorn-src"
-        $UcInc = (Get-ChildItem -Path "$Work\unicorn-src" -Directory | Select-Object -First 1).FullName + "\include"
-    }
-    if (-not $UcDll -or -not $Sdl) { Fail "Unicorn or SDL didn't unpack as expected." }
+    if (-not $Sdl) { Fail "SDL didn't unpack as expected." }
 
     Say "5/7" "where the game's code is (zeldaret/st; Rev 1: this repository's tools\rev1) and your ROM's files"
     Fetch "https://github.com/AetiasHax/ds-decomp/releases/download/$DsdVersion/dsd-windows-x86_64.exe" "$Work\dl\dsd.exe"
@@ -131,6 +122,8 @@ try {
     if (Test-Path $Src) { Remove-Item -Recurse -Force $Src }
     New-Item -ItemType Directory -Force -Path $Src | Out-Null
     Copy-Item -Recurse "$Here\runtime", "$Here\recomp" $Src
+    # (recomp\arm7gen.py imports tools\arm7prof.py)
+    New-Item -ItemType Directory -Force -Path "$Src\tools" | Out-Null; Copy-Item "$Here\tools\arm7prof.py" "$Src\tools\"
     if (Test-Path "$Work\gen") { Remove-Item -Recurse -Force "$Work\gen" }
     & $Py "$Src\recomp\recomp.py" $Root --out "$Work\gen"
     if ($LASTEXITCODE -ne 0) { Fail "The translator failed." }
@@ -154,19 +147,19 @@ try {
     & windres -I "$B" -I "$Src\runtime\include" -I "$Src\runtime\win" "$B\version.rc" -O coff -o "$B\ph_res.o"
     if ($LASTEXITCODE -ne 0) { Fail "The version resource failed." }
     $W = $Work -replace '\\', '/'
-    $SdlF = $Sdl -replace '\\', '/'; $UcIncF = $UcInc -replace '\\', '/'; $UcDllF = $UcDll -replace '\\', '/'
+    $SdlF = $Sdl -replace '\\', '/'
     $mk = @"
 CC := gcc
 GEN := $W/gen
 RT := $W/src/runtime/src
 GOBJS := `$(patsubst `$(GEN)/%.c,gen_%.o,`$(wildcard `$(GEN)/*.c))
 ROBJS := `$(patsubst `$(RT)/%.c,rt_%.o,`$(wildcard `$(RT)/*.c))
-INC := -I$W/src/runtime/include -I$UcIncF -I$SdlF/include
+INC := -I$W/src/runtime/include -I$SdlF/include
 GFLAGS := -std=gnu17 -fpermissive -O1 -fno-stack-protector -w -fno-strict-aliasing `$(INC)
 RFLAGS := -std=gnu17 -fpermissive -O2 -fno-stack-protector -fno-reorder-functions -fno-reorder-blocks-and-partition -w -fno-strict-aliasing -DPH_SDL -DGAME_ST -DPH_VERSION=\"$Version\" -DPH_DLG_FILE=\"$W/src/runtime/data/dialogue.txt\" `$(INC)
 include $W/src/runtime/link_order.mk
 ${Exe}: `$(LINKOBJS) ph_res.o
-	`$(CC) -mwindows -o `$@ `$^ $UcDllF -L$SdlF/lib -lSDL2 -lcomdlg32 -lwinhttp -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic -static-libgcc -Wl,--stack,16777216 -Wl,--disable-dynamicbase,--disable-high-entropy-va -s
+	`$(CC) -mwindows -o `$@ `$^ -L$SdlF/lib -lSDL2 -lcomdlg32 -lwinhttp -Wl,-Bstatic -lwinpthread -Wl,-Bdynamic -static-libgcc -Wl,--stack,16777216 -Wl,--disable-dynamicbase,--disable-high-entropy-va -s
 gen_%.o: `$(GEN)/%.c
 	`$(CC) `$(GFLAGS) -c `$< -o `$@
 rt_%.o: `$(RT)/%.c `$(wildcard $W/src/runtime/include/*.h) `$(wildcard `$(RT)/*.inc)
@@ -183,7 +176,7 @@ rt_dialogue.o: $W/src/runtime/data/dialogue.txt
 
     $Out = "$Here\dist\st-native-win"
     New-Item -ItemType Directory -Force -Path $Out | Out-Null
-    Copy-Item "$B\$Exe", $UcDll, "$Sdl\bin\SDL2.dll" $Out -Force
+    Copy-Item "$B\$Exe", "$Sdl\bin\SDL2.dll" $Out -Force
     Copy-Item "$Here\docs\CONTROLS.txt" $Out -Force -ErrorAction SilentlyContinue
     Remove-Item -Recurse -Force "$Root\extract" -ErrorAction SilentlyContinue   # the files from your ROM
     Write-Host ""
