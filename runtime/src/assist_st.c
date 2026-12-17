@@ -200,7 +200,20 @@ static int junc_at(const Rect *t);
 static Rect g_focus_rect; static int g_focus_ok;
 static float fx; static int foff, fon, g_fl_sel = 2, g_fl_blow;   /* the Spirit Flute's pen */
 int assist_st_flute(int *sel, int *blowing) { if (!fon) return 0; *sel = g_fl_sel; *blowing = g_fl_blow; return 1; }
-static int touch_engine(void) { return gpu_a_on_top() ? 1 : 0; }   /* the engine drawing the touch screen */
+static int g_touch_e_force = -1;   /* (find_targets: the engine whose buttons are read, when the other shows a captured picture) */
+static int touch_engine(void) { return g_touch_e_force >= 0 ? g_touch_e_force : gpu_a_on_top() ? 1 : 0; }   /* the engine drawing the touch screen */
+/* A screen shown as a captured picture: with 3D on both screens the game draws its 3D on engine A, which trades screens
+ * every frame, and engine B shows the last frame's capture as a sheet of bitmap sprites (twelve 64x64 in the Castle
+ * Town shop). On such a frame the touch screen's own buttons (Quit, Buy) are in engine A's sprites, not B's */
+static int capture_sheet(int e) {
+    int n = 0;
+    for (int i = 0; i < 128; i++) {
+        const u8 *o = &g_oam[(e ? 0x400 : 0) + i * 8];
+        if ((o[1] & 3) == 2) continue;
+        if (((o[1] >> 2) & 3) == 3 && (o[3] >> 6) == 3) n++;   /* (a bitmap sprite, 64 wide) */
+    }
+    return n >= 6;
+}
 
 static u32 dcnt(void) { u32 d; memcpy(&d, &g_io9[touch_engine() ? 0x400 : 0], 4); return d; }
 static void add_target(Rect r) {
@@ -343,9 +356,21 @@ static int sprite_targets_drawn(void) {
     const u32 *img = single_obj_layer();
     if (!img) return 0;
     int any = 0;
+    /* the rail map seen from the menu bar (UI 8): the places, the dashed tracks between them and the back arrow are
+     * all sprites, so the tracks join the places into one piece; split by colour, a stretch of track came out as a
+     * target and a small place was lost. The tracks' two purples (blue at full) are left out there, so each place
+     * (its icon on its base) and the arrow are pieces of their own; a tap on a place shows its map, as on the DS */
+    int rail8 = gs_mode() == GS_ADVENTURE && gs_ui_mode() == 8;
     for (int cy = 0; cy < 96; cy++) for (int cx = 0; cx < 128; cx++) {
         const u32 *p = &img[(cy * 2) * 256 + cx * 2];
-        g_cell[cy][cx] = (p[0] >> 24) || (p[1] >> 24) || (p[256] >> 24) || (p[257] >> 24);
+        int on = 0;
+        for (int k = 0; k < 4; k++) {
+            u32 c = p[(k >> 1) * 256 + (k & 1)];
+            if (!(c >> 24)) continue;
+            if (rail8) { int r = (c >> 16) & 255, g = (c >> 8) & 255, b = c & 255; if (b >= 240 && r >= 130 && r <= 200 && g >= 105 && g <= 175 && r > g) continue; }
+            on = 1;
+        }
+        g_cell[cy][cx] = (u8)on;
         any |= g_cell[cy][cx];
     }
     text_sheets_out();
@@ -409,7 +434,7 @@ static int sprite_targets_drawn(void) {
 }
 /* (before the first render: touching pieces of one palette are one thing) */
 static void sprite_targets(void) {
-    if (sprite_targets_drawn()) return;
+    if (g_touch_e_force < 0 && sprite_targets_drawn()) return;
     int e = touch_engine();
     u32 dc; memcpy(&dc, &g_io9[e ? 0x400 : 0], 4);
     if (!(dc & 0x1000)) return;
@@ -417,6 +442,7 @@ static void sprite_targets(void) {
     for (int i = 0; i < 128; i++) {
         const u8 *o = &g_oam[(e ? 0x400 : 0) + i * 8];
         int x0, y0, x1, y1;
+        if (((o[1] >> 2) & 3) == 3) continue;   /* (a bitmap sprite: a captured picture) */
         if (!gpu2d_obj_tight(e, i, &x0, &y0, &x1, &y1)) continue;
         int x = o[2] | (o[3] & 1) << 8; if (x >= 256) x -= 512;
         int y = o[0]; if (y >= 192) y -= 256;
@@ -496,6 +522,7 @@ static int touching(Rect a, Rect b, int gap) {
 static int area(Rect r) { return (r.x1 - r.x0) * (r.y1 - r.y0); }
 static int inside(Rect in, Rect out) { return in.x0 >= out.x0 - 1 && in.y0 >= out.y0 - 1 && in.x1 <= out.x1 + 1 && in.y1 <= out.y1 + 1; }
 static void item_row(void);
+static void bar_buttons(void);
 static void tidy_targets(int ui) {
     /* a panel holding buttons is not one: drop anything with two others inside it, and strips */
     for (int i = 0; i < g_ntg; i++) {
@@ -542,8 +569,69 @@ static void tidy_targets(int ui) {
     /* the menu bar's item row: the icons stand on one orange strip, so they are found by columns:
      * across the row, columns holding pixels of other colours than the strip's are icons */
     if (ui == 6) item_row();
+    if (ui == 6) bar_buttons();
     /* over the field (the menu bar): the hearts and the rupee count are shown, not touched */
     if (ui == 6) for (int i = 0; i < g_ntg; i++) if (g_tg[i].y1 <= 60) { g_tg[i--] = g_tg[--g_ntg]; }
+}
+
+/* the menu bar's lower row (UI 6): Save, Collection, Map, Rail Map and the arrow that folds the bar away are sprites
+ * of their own, laid on a green panel and a brown frame that are one tile each, repeated along the row, and all of it
+ * touches, so the drawn sprites are one piece and were split by colour: the panel's green cut across the buttons
+ * (Collection and Map came out as two targets each), and with an early save (no Rail Map yet: an empty stretch of
+ * panel) Map, the empty panel and the arrow were one target whose middle was bare panel, so neither Map nor the arrow
+ * could be chosen (PH lesson 103: test a screen on an early save too). Now the row's targets are the game's own
+ * button sprites: those whose tile isn't repeated in the row, joined by palette where they touch (an icon and its
+ * label). Kept as before if that finds fewer than two. */
+static void bar_buttons(void) {
+    int e = touch_engine();
+    Rect r[64]; int pal[64], tile[64], n = 0;
+    for (int i = 0; i < 128 && n < 64; i++) {
+        const u8 *o = &g_oam[(e ? 0x400 : 0) + i * 8];
+        if ((o[1] & 3) == 2) continue;   /* (hidden) */
+        int y = o[0]; if (y >= 192) y -= 256;
+        if (y < 155 || y >= 186) continue;   /* (the row's sprites start at 159-175; the item strip's end at 150) */
+        int x0, y0, x1, y1;
+        if (!gpu2d_obj_tight(e, i, &x0, &y0, &x1, &y1)) continue;
+        int x = o[2] | (o[3] & 1) << 8; if (x >= 256) x -= 512;
+        r[n] = (Rect){(s16)(x + x0), (s16)(y + y0), (s16)(x + x1), (s16)(y + y1)};
+        pal[n] = o[5] >> 4; tile[n] = o[4] | (o[5] & 3) << 8; n++;
+    }
+    int keep[64], par[64];
+    for (int i = 0; i < n; i++) {
+        keep[i] = 1; par[i] = i;
+        for (int j = 0; j < n; j++) if (j != i && tile[j] == tile[i] && pal[j] == pal[i]) keep[i] = 0;   /* (panel, frame) */
+    }
+    for (int i = 0; i < n; i++) for (int j = i + 1; j < n; j++) {
+        if (!keep[i] || !keep[j] || pal[i] != pal[j] || !touching(r[i], r[j], 2)) continue;
+        int a = i, b = j; while (par[a] != a) a = par[a]; while (par[b] != b) b = par[b];
+        if (a != b) par[b] = a;
+    }
+    Rect g[16]; int ng = 0;
+    for (int i = 0; i < n && ng < 16; i++) {
+        if (!keep[i] || par[i] != i) continue;
+        Rect u = r[i];
+        for (int j = 0; j < n; j++) { if (!keep[j]) continue; int b = j; while (par[b] != b) b = par[b]; if (b != i) continue;
+            if (r[j].x0 < u.x0) u.x0 = r[j].x0; if (r[j].y0 < u.y0) u.y0 = r[j].y0;
+            if (r[j].x1 > u.x1) u.x1 = r[j].x1; if (r[j].y1 > u.y1) u.y1 = r[j].y1; }
+        int w = u.x1 - u.x0, h = u.y1 - u.y0;
+        if (w < 12 || h < 12 || w > 64 || h > 40 || u.x1 <= 0 || u.x0 >= 256) continue;
+        if (u.y1 > 192) u.y1 = 192;
+        g[ng++] = u;
+    }
+    /* a piece lying mostly on another is part of that button (a save in Aboda has a 16x16 sprite of its own palette
+     * over Map, behind the bar: it came out as a sixth button) */
+    for (int i = 0; i < ng; i++) for (int j = 0; j < ng; j++) {
+        if (i == j || area(g[i]) > area(g[j])) continue;
+        int ix = (g[i].x1 < g[j].x1 ? g[i].x1 : g[j].x1) - (g[i].x0 > g[j].x0 ? g[i].x0 : g[j].x0);
+        int iy = (g[i].y1 < g[j].y1 ? g[i].y1 : g[j].y1) - (g[i].y0 > g[j].y0 ? g[i].y0 : g[j].y0);
+        if (ix <= 0 || iy <= 0 || ix * iy * 2 <= area(g[i])) continue;
+        if (g[i].x0 < g[j].x0) g[j].x0 = g[i].x0; if (g[i].y0 < g[j].y0) g[j].y0 = g[i].y0;
+        if (g[i].x1 > g[j].x1) g[j].x1 = g[i].x1; if (g[i].y1 > g[j].y1) g[j].y1 = g[i].y1;
+        g[i] = g[--ng]; i = -1; break;
+    }
+    if (ng < 2) return;
+    for (int i = 0; i < g_ntg; i++) if (g_tg[i].y0 >= 152) { g_tg[i--] = g_tg[--g_ntg]; }
+    for (int k = 0; k < ng && g_ntg < MAX_TG; k++) g_tg[g_ntg++] = g[k];
 }
 
 /* the menu bar's item row (UI 6): the band the strip pieces cover; within it, per column, the
@@ -626,11 +714,29 @@ static int g_msg_box;   /* a message box across the bottom (waiting for a press:
 static void find_targets(void) {
     g_ntg = 0;
     g_sheet_pal = -1;
+    /* (3D on both screens with one screen shown as a captured picture, the Castle Town shop: engine A draws the 3D and
+     * trades screens every frame; on the frame it shows the top screen, its sprites are the top screen's (the
+     * shopkeeper's words) and the touch screen is engine B's capture of the frame before, bitmap sprites only. The
+     * button finder read whichever engine it guessed and found nothing (or the words' box), so Quit could only be
+     * clicked: buttons were stuck in the shop. Now the touch screen's own frame is read from its engine's sprites
+     * (the layer render may be of the other engine), and the captured frame keeps those targets) */
+    int e = touch_engine();
+    static Rect kept[MAX_TG]; static int nkept, kept_frame = -100;
+    if (capture_sheet(e) && !capture_sheet(1 - e)) {   /* the captured frame: last frame's buttons stand */
+        if (g_frames - kept_frame <= 2) { memcpy(g_tg, kept, sizeof(Rect) * (size_t)nkept); g_ntg = nkept; }
+        return;
+    }
+    int live = capture_sheet(1 - e);   /* the live frame of such a scene: this engine's own sprites (the layer render may be the other's) */
+    if (live) g_touch_e_force = e;
     sprite_targets();
     if (!letter_targets()) {
-        bg_targets();
+        if (g_touch_e_force < 0) bg_targets();
         tidy_targets(gs_mode() == GS_ADVENTURE ? gs_ui_mode() : -1);
     }
+    g_touch_e_force = -1;
+    /* the shop (UI 16): the Rupee count at the top left is shown, not touched */
+    if (gs_mode() == GS_ADVENTURE && gs_ui_mode() == 16) for (int i = 0; i < g_ntg; i++) if (g_tg[i].y1 <= 44) { g_tg[i--] = g_tg[--g_ntg]; }
+    if (live) { memcpy(kept, g_tg, sizeof(Rect) * (size_t)g_ntg); nkept = g_ntg; kept_frame = (int)g_frames; }
     g_njunc = 0;
     if (gs_mode() == GS_ADVENTURE && gs_ui_mode() == 3) {   /* the rail map: its forks are targets too (waypoints), unless GO! / CANCEL are up */
         int popup = 0;
@@ -727,6 +833,11 @@ static int back_target(void) {
     /* (the arrow run together with the panel beside it, the Collection's lists: its own square at the corner) */
     for (int i = 0; i < g_ntg; i++) if (g_tg[i].x0 <= 2 && g_tg[i].y1 >= 176 && g_tg[i].y1 - g_tg[i].y0 <= 42) {
         g_tg[i].x1 = (s16)(g_tg[i].x0 + (g_tg[i].y1 - g_tg[i].y0)); return i;
+    }
+    if (gs_mode() == GS_ADVENTURE && gs_ui_mode() == 16) {   /* the shop: Quit, the button at the bottom left (Buy beside it once a ware is chosen) */
+        int b = -1;
+        for (int i = 0; i < g_ntg; i++) if (g_tg[i].y0 >= 140 && g_tg[i].x1 - g_tg[i].x0 >= 40 && (b < 0 || g_tg[i].x0 < g_tg[b].x0)) b = i;
+        if (b >= 0) return b;
     }
     if (gs_mode() == GS_ADVENTURE && gs_ui_mode() == 6)   /* the menu bar: its Menu tab (above the right end of the bar) folds it away */
         for (int i = 0; i < g_ntg; i++) if (g_tg[i].x0 >= 196 && g_tg[i].y0 >= 90 && g_tg[i].y1 <= 168 && g_tg[i].y1 - g_tg[i].y0 <= 30 && g_tg[i].x1 - g_tg[i].x0 >= 26) return i;
@@ -2160,15 +2271,16 @@ void assist_st_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
     /* menus and the other touch-screen UIs: focus targets */
     /* (not on the rail map: no answers are asked there, and a station's 8x8 marker with the flags of its row of
      * stations beside it once passed for an answer's tail and bubble, hiding GO! / CANCEL after a route to
-     * Rabbitland Rescue) */
-    if ((mode == GS_ADVENTURE && !gs_ui_changing() && ui != 3) || mode == GS_FILESELECT) find_choices(); else g_nchoice = 0;
+     * Rabbitland Rescue; nor on the rail map seen from the menu bar, UI 8: three places there passed for an answer, so
+     * the ring held that one box and roll "picked" it, opening a place's map, and roll there came back: no way out) */
+    if ((mode == GS_ADVENTURE && !gs_ui_changing() && ui != 3 && ui != 8) || mode == GS_FILESELECT) find_choices(); else g_nchoice = 0;
     {   /* (with 3D on both screens the game's two 2D engines trade screens every frame, and the touch screen's sprites are
          * read from the other engine on every second one: Tower of Spirits' lobby, "Do you want to go back to the
          * entrance?" lost its answers every other frame, so the focus came and went and the ring was drawn in the wrong
          * place. Answers just seen are kept through such a frame, as item 42's banner test does) */
         static Rect keep[4]; static int nkeep; static u64 kept_at;
         if (g_nchoice) { memcpy(keep, g_choice, sizeof keep); nkeep = g_nchoice; kept_at = g_frames; }
-        else if (nkeep && g_frames - kept_at <= 2 && mode == GS_ADVENTURE && !gs_ui_changing() && ui != 3 && !*touch)
+        else if (nkeep && g_frames - kept_at <= 2 && mode == GS_ADVENTURE && !gs_ui_changing() && ui != 3 && ui != 8 && !*touch)
             { memcpy(g_choice, keep, sizeof keep); g_nchoice = nkeep; }
         else nkeep = 0;
     }

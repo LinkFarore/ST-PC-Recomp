@@ -93,6 +93,25 @@ class Seg:
     def focus(self):
         m = re.search(r"focus (-?\d+)", self.state()[1]); return int(m.group(1)) if m else -1
 
+    def tgs(self):
+        """the focus targets, as (x, y, w, h) on the touch screen"""
+        t = self.state()[1]
+        return [tuple(map(int, m)) for m in re.findall(r"\[(\d+),(\d+) (\d+)x(\d+)\]", t[t.find(" zl "):t.find(" cam ")])]
+
+    def focus_to(self, cx, cy, tries=14):
+        """the D-pad, as a player would, until the focused target holds the point (cx, cy)"""
+        for _ in range(tries):
+            T = self.tgs(); f = self.focus()
+            if 0 <= f < len(T):
+                x, y, w, h = T[f]
+                if x <= cx <= x + w and y <= cy <= y + h:
+                    return True
+                k = "DOWN" if cy > y + h else "UP" if cy < y else "RIGHT" if cx > x + w else "LEFT"
+            else:
+                k = "DOWN"
+            self.key(k, after=12)
+        return False
+
     def to_file_list(self):
         """boot to the file list: Start / Action past the opening and the title, A past messages"""
         self.st.run(600)
@@ -124,6 +143,14 @@ def seg_opening():
     st = s.st
     st.run(700)
     s.shot("opening")
+    # the title's logo (3D, in the upper screen's list): drawn once the opening's flight ends (a playtest: "the title
+    # logo doesn't render anymore"; the seam camera had kept the lower list from any frame before the title)
+    st.run(2600); s.shot("title")
+    from PIL import Image
+    im = Image.open(f"{s.dir}/{s.n:02d}_title.png").convert("RGB"); w, h = im.size
+    red = sum(1 for x in range(w // 4, w * 3 // 4, 4) for y in range(h // 6, h * 2 // 3, 4)
+              if (lambda p: p[0] > 170 and p[1] < 90 and p[2] < 90)(im.getpixel((x, y))))
+    s.check(red > 150, "the title's logo is drawn (%d red samples)" % red)
     s.check(s.until(lambda: s.mode() == 3, "START", tries=8, after=120), "title -> file screen by Start")
     s.shot("file_screen")
     s.check(s.until(lambda: s.ui() == 15, "action", tries=10, after=120), "New Game opens the name keyboard")
@@ -202,6 +229,26 @@ def seg_aboda():
     seen = []
     s.check(s.wait(lambda: (seen.append(s.ui()) or True) and seen[-1] == 1, 180), "B folds the menu bar away")
     s.notes.append("     (UIs seen: %s)" % sorted(set(seen)))
+    st.run(40)
+    # the bar's lower row: one target per button (Save, Collection, Map, Rail Map, the fold arrow), not pieces of the
+    # green panel; then Rail Map by buttons: the rail map shows each place, and roll goes back to the field
+    s.press("menu", after=20); s.wait(lambda: s.ui() == 6, 120); st.run(40)
+    row, last = None, -1
+    for _ in range(10):   # (once it has stopped sliding)
+        row = sorted(r for r in s.tgs() if r[1] >= 152)
+        if row == last: break
+        last = row; st.run(10)
+    s.notes.append("     (the bar's lower row: %s)" % row)
+    s.check(len(row) == 5 and all(w <= 64 for _, _, w, _ in row) and any(x <= 190 <= x + w for x, _, w, _ in row),
+            "the bar's lower row: Save, Collection, Map, Rail Map and the arrow, one target each")
+    s.focus_to(190, 175)
+    s.press("action", after=20)
+    s.check(s.wait(lambda: s.ui() == 8, 240), "Rail Map from the bar by buttons")
+    st.run(60)
+    s.shot("rail_view")
+    s.check(len(s.tgs()) >= 10, "the rail map's places are targets (%d)" % len(s.tgs()))
+    s.press("roll", after=20)
+    s.check(s.wait(lambda: s.ui() == 1, 240), "roll leaves the rail map for the field")
     st.run(40)
     s.key("DOWN", after=20)
     s.check(s.wait(lambda: s.ui() == 2, 150), "D-pad down opens the map view")
@@ -668,10 +715,8 @@ def seg_mapnotes():
     s.until(lambda: s.mode() == 2, "action", tries=8, after=150)
     s.wait(lambda: s.ui() == 1, 900); st.run(300)
     s.press("menu", after=40); s.key("DOWN", after=15)
-    for i in range(8):   # the bar's Map (the fourth of its lower row's things, after Save and Collection's two)
-        f = s.focus()
-        if f == 13: break
-        s.key("LEFT" if f > 13 else "RIGHT", after=15)
+    st.run(40)
+    s.focus_to(140, 176)   # the bar's Map (its lower row: Save, Collection, Map, ...)
     s.press("action", after=90)
     s.check(s.ui() == 2, "the menu bar's Map opens the map view")
     d = s.dir; st.cmd(f"shots {d}/m0.png")
@@ -1080,7 +1125,36 @@ def seg_targetrange():
     return s
 
 
-SEGMENTS = {"opening": seg_opening, "aboda": seg_aboda, "train": seg_train, "items": seg_items, "flute": seg_flute, "zelda": seg_zelda, "switch": seg_switch, "files": seg_files, "savequit": seg_savequit, "blocks": seg_blocks, "mapnotes": seg_mapnotes, "warp": seg_warp, "collection": seg_collection, "crest": seg_crest, "phantoms": seg_phantoms, "rabbits": seg_rabbits, "waypoints": seg_waypoints, "targetrange": seg_targetrange}
+def seg_shop():
+    """the Castle Town shop by buttons: the shop view (3D on both screens, one shown as a captured picture) has Quit as a
+    focus target; a ware chosen (by a tap where the game takes it), Buy and Quit; roll puts the ware back, then leaves"""
+    s = Seg("shop", save_args("chip_s46")); st = s.st
+    s.to_file_list()
+    s.until(lambda: s.mode() == 2, "action", tries=8, after=150)
+    s.wait(lambda: s.ui() == 1, 1500); st.run(200)
+    st.cmd("stgoto 40 0 0"); st.run(400); st.cmd("stgoto 41 10 0"); st.run(500)
+    for _ in range(6):   # up to the counter: Speak
+        s.stick(0, -1, 12)
+        if " prompt Speak " in s.state()[1]: break
+    s.check(" prompt Speak " in s.state()[1], "the shopkeeper: [Action] Speak")
+    s.until(lambda: s.ui() == 16, "action", tries=8, after=60); st.run(120)
+    s.check(s.ui() == 16, "the shop's counter (UI 16)")
+    def steady(cond):
+        return all((cond(s.tgs(), s.focus()) or False) for _ in range(4) if st.run(1) or True)
+    s.check(steady(lambda T, f: len(T) == 1 and T[0][1] >= 140 and f == 0), "Quit is the focus target on every frame")
+    s.shot("shop")
+    st.tap(128, 60, hold=6, after=4); st.run(100)   # (the red potion, where the game takes the tap: see the hunt list)
+    s.check(steady(lambda T, f: len(T) == 2 and 0 <= f < 2 and T[f][0] > 100), "a ware chosen: Buy and Quit, the ring on Buy")
+    s.shot("chosen")
+    s.press("roll", after=60)
+    s.check(s.ui() == 16 and steady(lambda T, f: len(T) == 1), "roll puts the ware back")
+    s.press("roll", after=4)
+    s.check(s.wait(lambda: s.ui() == 1, 300), "roll again leaves the shop")
+    s.close()
+    return s
+
+
+SEGMENTS = {"opening": seg_opening, "aboda": seg_aboda, "train": seg_train, "items": seg_items, "flute": seg_flute, "zelda": seg_zelda, "switch": seg_switch, "files": seg_files, "savequit": seg_savequit, "blocks": seg_blocks, "mapnotes": seg_mapnotes, "warp": seg_warp, "collection": seg_collection, "crest": seg_crest, "phantoms": seg_phantoms, "rabbits": seg_rabbits, "waypoints": seg_waypoints, "targetrange": seg_targetrange, "shop": seg_shop}
 
 if __name__ == "__main__":
     names = sys.argv[1:] or list(SEGMENTS)

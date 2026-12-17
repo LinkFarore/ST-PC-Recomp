@@ -1,5 +1,33 @@
 # Changelog
 
+## v0.9.3: the title logo, and the Menu bar, Rail Map and shops by controller
+
+**Save states made by 0.9.2 won't load in this version** (the engine's 2D drawing changed). Your game's own
+save carries over as always. On Linux, a state from a build whose constant tables sit elsewhere is now refused
+with the usual message instead of crashing on loading.
+
+- **The Menu bar's buttons by controller, early in the game.** The lower row (Save, Collection, Map, Rail Map
+  and the arrow that folds the bar) is now found from the game's own button sprites. Before the Rail Map is
+  yours, Map, the empty space beside it and the arrow were one target whose middle was empty, so neither Map
+  nor the arrow could be chosen; later in the game Collection and Map were each two targets. On the train,
+  choosing Map opened the Rail Map.
+- **The Rail Map from the Menu bar.** Three places on it were taken for an answer in a conversation, so the
+  focus stayed on that one box and B ("go back") picked it, opening a place's map; B there came back to the
+  rail map, so there was no way out with buttons. Now every place is a target (Action shows its map, as a tap
+  does on the DS) and B goes back to the field.
+- **Shops by controller.** In a shop (the counter view) the focus ring found nothing, so Quit could only be
+  clicked and a controller couldn't leave. Quit, and Buy once a ware is chosen, are now focus targets, and B puts a
+  chosen ware back and then leaves. Choosing a ware still needs the mouse, and where to click doesn't match the
+  picture yet (the game takes the click for the red potion well above where the potion is drawn): being looked
+  into.
+- **The title logo is back.** Since the two-screen scenes became one picture, the title could be drawn from
+  the wrong screen's picture once the game had shown anything before it (the boot screens), so "The Legend
+  of Zelda: Spirit Tracks" was missing over the tower.
+- From the Phantom Hourglass port: widescreen bars split between two panels at the seam where their colours
+  change, so each panel keeps its frame (no change seen in Spirit Tracks' bars); the stairs iris covers the
+  wide sides from its first frame when going into the stairs; Linux builds keep the engine's constants in
+  place across versions.
+
 ## v0.9.2: our own ARM processor, Phantom Zelda's switches, and a Linux download
 
 **Save states made by 0.9.0 and 0.9.1 won't load in this version** (the engine underneath changed). Your
