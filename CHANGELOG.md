@@ -1,5 +1,42 @@
 # Changelog
 
+## v0.9.4: remastered looks, a new text font, train speed and a wider view
+
+**Save states made by 0.9.3 won't load in this version** (the new Text font needs a hook in the game's own code).
+Your game's own save carries over as always.
+
+**New looks** in Settings > Display, all off by default, after the "remastered" look of fan videos of these games.
+They need the graphics card (Settings > Display > 3D: Graphics card).
+
+- **Texture filter: HD 4x and HD 6x.** The port's own filter (not xBRZ's code). Each texture's areas of one colour
+  become smooth rounded shapes with clean edges, its dither patterns become soft blobs, and its gradients stay
+  gradients. Big textures are enlarged less (to 1024 a side). The work runs beside the game: on entering a new place
+  the plain textures show for a moment (about a second on a fast PC) while the HD ones are made, instead of the game
+  stopping. Details one texel wide (a dot of an eye) fade into what's around them, as in the remasters.
+- **2D filter: Off, All, All but the HUD.** The same smoothing on the game's 2D pictures: text boxes, menus, maps,
+  letters, the hearts, buttons and the minimap. "All but the HUD" keeps the field HUD (hearts, item button, Menu,
+  minimap, keys, Rupees) as the DS's pixel art. **2D filter style** picks how: HD, xBR 4x, HQ4x, or **Crisp** (clean,
+  even edges like the remasters, from the Phantom Hourglass port).
+- **Text font: Game (DS) or RocknRoll One** (from the Phantom Hourglass port). The game's text (talk, signs, menus,
+  answers) is drawn in RocknRoll One, a smooth font, at the picture's full resolution, each letter where the DS puts
+  its own. The DS font is the default. Text already on screen changes with the next line.
+- **Sun shadows: Off, On.** A sun above and to the left casts soft shadows from everything solid onto everything else:
+  Link, Zelda, people, the mailbox, walls, trees, the train. The DS's round shadows under characters are left out
+  while it's on.
+- **Glow: Off, Soft, Strong** (from the Phantom Hourglass port). Small bright lights (sparkles, flames, magic) softly
+  light up what's around them.
+
+**Play:**
+
+- **Train speed** (Settings > Gameplay: Normal, Fast 1.5x, Faster 2x). The Spirit Train runs, speeds up and slows down
+  that much faster in every gear on the realms' tracks. The Dark Realm and the train fights keep the DS speed. Normal
+  (the DS speed) is the default.
+- **Widescreen: nothing pops in at the sides any more.** The game decided which people, signs, posts and plants to
+  draw by the DS's 4:3 view, so at the left and right of a wide picture things appeared only once they reached the
+  middle part. The camera's view now covers the whole wide picture (with widescreen off, the DS's own view).
+- From the Phantom Hourglass port: in two-screen scenes, a frame the game ran late no longer shows one screen's picture
+  in the other's place for a moment.
+
 ## v0.9.3: the title logo, and the Menu bar, Rail Map and shops by controller
 
 **Save states made by 0.9.2 won't load in this version** (the engine's 2D drawing changed). Your game's own
