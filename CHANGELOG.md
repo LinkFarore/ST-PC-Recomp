@@ -1,5 +1,89 @@
 # Changelog
 
+## v0.9.5: a shop board, Phantom Zelda's talk and switches, the Spirit Flute and steadier shadows
+
+Save states from 0.9.4 still load (only the port's own button and picture code changed).
+
+**The Spirit Flute**
+- **Notes land on the middle of each pipe.** The mouthpiece's line stood on the edge between two pipes, so a held note
+  could slip to the pipe next to it. The pen now goes where the chosen pipe sits right under the line, measured from
+  the game's own picture, and the note is blown only once the pipe has stopped there.
+- **The flute screen is widescreen and at your resolution.** It showed the DS's 4:3 picture at the DS's size. Link
+  playing is now drawn like the rest of the game: wide, with the 3D at the resolution you chose.
+- **"Put away" shows on the flute screen** with your Menu button, beside the notes.
+- **The notes' legend goes away with the flute.** It stayed on screen after the flute was put away.
+
+**Phantom Zelda**
+- **Zelda talks to other Phantoms.** While she has the stick, a "Talk" prompt shows over a Phantom near her, and Action
+  makes her walk over and talk to it, as drawing her line to it does on the DS (she distracts them, and some give hints).
+  A Wrecker Phantom can't talk, as on the DS. It also works right after loading a save state.
+- **"Hit" shows by crystal switches after loading a save state.** With Zelda in a Phantom whose kind the floor no longer
+  knew (after a save state's load or a stair), Action had nothing to offer by a crystal switch. It now shows "Hit", and
+  she walks over and strikes it.
+
+**Text font**
+- **RocknRoll One shows while the text is still typing.** The game's DS letters showed until a page had finished
+  typing, then turned into the new font.
+- **No DS letters on a page's first frames.** As a page began, its first letters could show in the DS font for a frame
+  or two before the new font took their place.
+
+**The top screen in conversations**
+- **When a character points you to the top screen, it is shown.** Some lines ("Look, my dear. The closest one is
+  here...", "South of the Forest Temple is a sanctuary...") show a picture on the DS's top screen, such as the realm
+  map with an arrow. The picture now appears framed at the top right while those lines are up, and fades when the
+  conversation moves on.
+
+**The rail map**
+- **The rail map's first lesson can be read before you plan a route.** The lesson's pages showed over a map that already
+  took your input, so the pages couldn't be turned with buttons. The map now waits until the lesson is over, and its
+  key legend stays hidden meanwhile.
+
+**Shops: a shop board of the port's own**
+- **The shop is now a board, as in the Phantom Hourglass port, built from the game's own data:** the shopkeeper,
+  what they say (the game's words, with the price filled in, in the game's font or the text font you chose), and a
+  list of the wares, each with its own 3D model from your game files, its name in the game's words and its price
+  as the game works it out. Your wallet is at the bottom. Up and down go through the list, Action picks a ware
+  and then buys it, B puts it back or leaves, and the mouse can click any of it. Purchases go through the game's
+  own shop as before.
+- **The highlighted ware turns, and a picked ware comes forward.** The ware under the cursor turns slowly in its row;
+  picking it brings it forward over the list, enlarged and still turning, with its name and price under it, and
+  putting it back sends it home (the cursor stays on it). The enlarged pictures are drawn in the background while a
+  ware is highlighted, so the game doesn't stutter.
+- **The board opens straight away.** For about a third of a second after talking to the shopkeeper, the game's own
+  view of the counter from above showed before the board. The board now shows from the first frame, its list filling
+  in as the wares appear.
+- **A picked ware is sharp from its first frame.** The enlarged ware could show a blurry, enlarged copy of its small
+  picture the first time it was picked. Only full-size pictures are shown now.
+- **The Ruto Crown's model is no longer flattened.** Some joints of the game's models were turned the wrong way when
+  their pictures were drawn, which squashed the crown.
+- **Item pictures draw about nine times faster at large sizes** (their dark outline). They look exactly the same.
+- **Wares could only be chosen with the mouse, and only by clicking well above where they were drawn.** Fixed by the
+  board; where the board isn't used, the counter is now shown at the DS's framing, so clicks land on the wares,
+  and the wares are focus targets for the D-pad.
+
+**The Lokomo duets**
+- **The flute lesson is shown and can be read with buttons.** Before a duet the Lokomo teaches you the Spirit Flute in
+  a text box on the touch screen, which the flute's view left out, and the pen held on the pipes kept the page from
+  turning: the lesson couldn't be read or passed without the mouse. The box now shows at the foot of the picture and
+  Action (or B) turns its page.
+- **The key row no longer covers the song's notes.** In a duet the row of pipe keys moves below the staff.
+- **Notes play sooner after their key, and always after the same delay.** A key press now takes the pipe straight
+  to the mouthpiece, so the note sounds about a sixth of a second after the press whichever pipe it is (it took up to a
+  third of a second for far pipes before). This matters for keeping time in a duet.
+
+**Sun shadows** (Settings > Display; off by default)
+- **Steadier shadow edges.** The shadow map was fitted afresh every frame to whatever was in view, so its size and
+  grid changed with every camera step and object that came or went, and shadow edges could crawl and flicker (seen
+  by the train in the Tower of Spirits). The map now keeps its size until the scene needs another, moves in whole
+  steps of its own grid, holds its depth range steady, and is offset so surfaces don't shadow themselves.
+- **Things at the picture's edge cast their whole shadow.** A thing partly out of view used to cast only the shadow
+  of its visible part, so the shadow changed shape as the camera moved.
+- **Shadows stay put when the camera turns.** The sun shone from a fixed direction on the screen, so wherever the camera
+  turns (the Tower of Spirits' hall, as you walk round the train) every shadow swung round with it. The sun now keeps
+  its direction in the world; with the usual camera the shadows look exactly as before.
+- **Lights and see-through things take no shadow.** Glows, light beams and see-through surfaces were darkened too, so
+  the glowing light below the Tower's rim had shadows across it.
+
 ## v0.9.4: remastered looks, a new text font, train speed and a wider view
 
 **Save states made by 0.9.3 won't load in this version** (the new Text font needs a hook in the game's own code).

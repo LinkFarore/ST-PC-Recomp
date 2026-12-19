@@ -9,5 +9,7 @@
 {0xb177ffb17f08bdc6ull, "gd_rope", DEG(0), DEG(0), DEG(0), 0.90f},
 {0x551b7cfae8e793c8ull, "gd_ham", DEG(0), DEG(0), DEG(0), 0.92f},
 {0x53f05ec7e7ce3134ull, "gd_scp", DEG(0), DEG(0), DEG(-30), 0.92f},
-{0x6c9497cc7707080aull, "gd_rev_binY", DEG(0), DEG(0), DEG(0), 0.88f},
+{0x6c9497cc7707080aull, "gd_rev_binY", DEG(0), DEG(0), DEG(0), 0.88f},   /* a bottle of yellow potion */
+{0xfbfd25a130b99918ull, "gd_rev_bin", DEG(0), DEG(0), DEG(0), 0.88f},    /* red potion */
+{0x4161fca22b1c1a1bull, "gd_rev_binP", DEG(0), DEG(0), DEG(0), 0.88f},   /* purple potion (the empty bottle keeps the DS picture) */
 #undef DEG

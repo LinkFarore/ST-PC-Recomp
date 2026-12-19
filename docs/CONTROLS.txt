@@ -96,6 +96,10 @@ Free move (the default): the key hands the stick to her and back:
     the action button sends her flame to it.
   - Wrecker Phantom: steer her and she rolls that way (she keeps rolling a little
     after you let go, as on the DS).
+  - Other Phantoms: a "Talk" marker shows over a Phantom near her; the action
+    button makes her walk over and talk to it (a Wrecker Phantom can't talk).
+  - Crystal switches: a "Hit" marker shows over one near her; the action button
+    makes her walk over and strike it.
 
 Default move (the DS's way, for rooms where Link and Zelda must move at once):
   - hold the key and steer: a path is drawn from her feet the way you steer,
@@ -136,6 +140,14 @@ way, mark waypoints first: the forks of the track are targets too (the action bu
 on a fork marks it, numbered; again unmarks it), spin attack on a station marks that
 station, and roll clears the marks. The route then runs through them in order.
 At the Goron Target Range the cannon's "Fire" marker skips the Goron faces.
+
+Shops
+-----
+Talking to a shopkeeper opens the shop board: the wares with their models, names
+and prices, what the shopkeeper says, and your wallet. Up / down go through the
+list (the highlighted ware turns), the action button picks a ware (it comes
+forward, enlarged) and then buys it, roll puts it back or leaves. The mouse can
+click a ware or a button.
 
 The Spirit Flute
 ----------------

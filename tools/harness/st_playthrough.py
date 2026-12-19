@@ -1126,8 +1126,9 @@ def seg_targetrange():
 
 
 def seg_shop():
-    """the Castle Town shop by buttons: the shop view (3D on both screens, one shown as a captured picture) has Quit as a
-    focus target; a ware chosen (by a tap where the game takes it), Buy and Quit; roll puts the ware back, then leaves"""
+    """the Castle Town shop by buttons: the counter (3D on both screens, one shown as a captured picture) has its wares and
+    Quit as focus targets on every frame; the stick moves the ring from ware to ware; Action chooses one (the shopkeeper
+    names it), the ring goes to Buy; roll puts the ware back, then leaves; the close-up is drawn where the game takes taps"""
     s = Seg("shop", save_args("chip_s46")); st = s.st
     s.to_file_list()
     s.until(lambda: s.mode() == 2, "action", tries=8, after=150)
@@ -1141,18 +1142,27 @@ def seg_shop():
     s.check(s.ui() == 16, "the shop's counter (UI 16)")
     def steady(cond):
         return all((cond(s.tgs(), s.focus()) or False) for _ in range(4) if st.run(1) or True)
-    s.check(steady(lambda T, f: len(T) == 1 and T[0][1] >= 140 and f == 0), "Quit is the focus target on every frame")
+    s.check(steady(lambda T, f: len(T) == 6 and sum(1 for t in T if t[1] < 140) == 5 and 0 <= f < 6),
+            "five wares and Quit are focus targets on every frame")
     s.shot("shop")
-    st.tap(128, 60, hold=6, after=4); st.run(100)   # (the red potion, where the game takes the tap: see the hunt list)
-    s.check(steady(lambda T, f: len(T) == 2 and 0 <= f < 2 and T[f][0] > 100), "a ware chosen: Buy and Quit, the ring on Buy")
+    s.check(" shop" in st.cmd("ctx"), "the shop board is up (ctx shop)")
+    def on():
+        T, f = s.tgs(), s.focus(); return T[f] if 0 <= f < len(T) else None
+    for _ in range(4):   # to the red potion (top row, middle)
+        t = on()
+        if t and abs(t[0] + t[2] / 2 - 128) < 12 and t[1] < 80: break
+        s.key("UP" if not t or t[1] >= 80 else ("RIGHT" if t[0] + t[2] / 2 < 128 else "LEFT"), after=16)
+    t = on(); s.check(bool(t) and abs(t[0] + t[2] / 2 - 128) < 12 and t[1] < 80, f"the D-pad reaches the red potion ({t})")
+    s.press("action", after=100)
+    s.check(steady(lambda T, f: sum(1 for t in T if t[1] >= 140) == 2 and 0 <= f < len(T) and T[f][1] >= 140 and T[f][0] > 100),
+            "the potion chosen: Buy and Quit, the ring on Buy")
     s.shot("chosen")
     s.press("roll", after=60)
-    s.check(s.ui() == 16 and steady(lambda T, f: len(T) == 1), "roll puts the ware back")
+    s.check(s.ui() == 16 and steady(lambda T, f: sum(1 for t in T if t[1] >= 140) == 1), "roll puts the ware back")
     s.press("roll", after=4)
     s.check(s.wait(lambda: s.ui() == 1, 300), "roll again leaves the shop")
     s.close()
     return s
-
 
 SEGMENTS = {"opening": seg_opening, "aboda": seg_aboda, "train": seg_train, "items": seg_items, "flute": seg_flute, "zelda": seg_zelda, "switch": seg_switch, "files": seg_files, "savequit": seg_savequit, "blocks": seg_blocks, "mapnotes": seg_mapnotes, "warp": seg_warp, "collection": seg_collection, "crest": seg_crest, "phantoms": seg_phantoms, "rabbits": seg_rabbits, "waypoints": seg_waypoints, "targetrange": seg_targetrange, "shop": seg_shop}
 
