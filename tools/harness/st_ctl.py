@@ -28,6 +28,7 @@ class Died(Exception):
 class ST:
     def __init__(self, logfile="st.log", extra=(), env=None):
         e = dict(os.environ); e.setdefault("PH_STATEFILES", "1")   # save states on disk, so later runs can start from them
+        if e.get("PH_LANGUAGE"): e.setdefault("PH_CONTROL_WINDOW", "1")   # (the language is set with the window's settings, which --control alone skips)
         e.update(env or {})
         self.log = open(logfile, "w")
         self.p = subprocess.Popen([PORT, ROM, B7, "--bios9", B9, "--control", "--rtc", "2026-11-27 12:00:00", *extra],

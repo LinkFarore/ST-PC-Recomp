@@ -1,5 +1,89 @@
 # Changelog
 
+## v0.9.6: the settings menu in the game's own look, languages, left-handed play and steadier shadows
+
+**Save states made by 0.9.5 won't load in this version** (a change in the 3D engine's core, for the shadows
+below). Your game's own save carries over as always.
+
+**The settings menu in the game's own look.** The menu is now built from Spirit Tracks' own Options and file screen:
+the wood Options board with its yellow arrows (orange on the chosen setting), the file screen's bars as the pages, the
+sword pointing at what is chosen, the Collection's scroll bar, a file's parchment plaque for each setting's help, and
+the file screen's green pattern behind. The pieces are read from your own game file when the menu first opens; nothing
+of the game ships with the program. Settings > Game > Menu look switches back to the plain menu. A click on a setting's
+left arrow steps it back. A changed or damaged game file can't crash the menu: any piece that doesn't read right
+gives the plain menu.
+
+**Sun shadows** (Settings > Display, off by default)
+- **No more shadows jumping at the picture's edges.** Things just off the picture (a house's roof above the top, a wall
+  past the side) cast no shadow, because the 3D engine drops whatever is wholly outside the view, and the game itself
+  stops drawing people and objects past the sides. As the camera moved, their parts came and went, so shadows near the
+  edges changed shape (seen walking around Castle Town). They are now kept for the shadows only, and with shadows on the
+  game draws things a little past each side too.
+- **The shadow map changes size less often.** It used to resize whenever what was in view grew or shrank a little,
+  moving every shadow edge slightly; now it grows when needed and shrinks only after a few seconds.
+
+**Shops**
+- **"Continue" shows while the shopkeeper hands over what you bought.** In Whittleton's and Papuchia's shops the board
+  showed Buy / Put back under "You got 10 prize postcards!" (pressing Action only moved the talk on, so nothing was
+  bought twice). The game's page arrow is found the same way in every shop now. Whittleton's and Papuchia's shops were
+  checked by buttons: the board, the list, a purchase, a refused one ("You can't carry any more") and leaving.
+- **The shop board shows the game's own rupee** for your wallet and the prices, instead of a drawn one.
+
+**Speed**
+- **The file screen runs faster.** The gold selection ring round a file was the slowest thing on that screen (it worked
+  out every pixel of the panel five times a frame); it now skips the flat inside. The new text font also looks for the
+  game's letters less often while they keep changing.
+- **Very slow frames are written to st-native.log** (any frame over half a second, with where its time went, how much of
+  it the port was actually working, and how many times the PC had to read memory back from disk), so a freeze can be
+  tracked down from the log.
+
+**Left-handed play**
+- **The train works with a left-handed save.** The game moves the train's lever, whistle cord and buttons to the other
+  side when you choose Left Hand in its Options; the port's train keys and buttons now follow them there (before, the
+  lever and whistle did nothing and Route opened the menu bar), and the corner map moves to the right side.
+
+**Languages** (Settings > Game > Language)
+- **Play in English, French or Spanish.** The North American cartridge holds all three; the port used to always pick
+  English. "Automatic" follows your computer's language. Choose one and press Enter: the game restarts at the title in
+  that language (your saves are the same in every language). A language chosen but not taken with Enter is forgotten
+  when the menu closes (from the Phantom Hourglass port).
+- **The game's text about the touch screen and stylus is rewritten in French and Spanish too**, with your keys and
+  buttons named in that language. The port's own menus are still in English.
+
+**Controls**
+- **Train keys and buttons** (Settings > Controls > Train keys / Train buttons): give the train its own keys and pad
+  buttons for speed up, slow down, left, right, whistle, cannon and the route map. Unset ones work as on foot, as before.
+- **Item button: Hold or Toggle** (Settings > Gameplay): with Toggle, one press takes out the held item's aim and the next
+  press puts it away, instead of holding the button down.
+- **Dizziness: As on the DS or Off** (Settings > Gameplay, from the Phantom Hourglass port): about seven rolls or spin
+  attacks in a row leave Link dazed with stars for a few seconds. Off lets him roll and spin as long as you like.
+- **Aim speed: Slow, Normal or Fast** (Settings > Gameplay) for the aiming reticle of the boomerang, bow, whip and others.
+- **Answers can't be chosen by accident.** When the game asks a question, the answer button now has to be let go for a
+  moment first, so pressing through a conversation no longer picks an answer you didn't read.
+
+**Display**
+- **Long settings pages scroll** instead of shrinking their text (the Display page's text had become a few pixels high
+  at 720p). A scroll bar shows where you are; the arrows, the stick and the mouse wheel move through it.
+- **The Display page's last settings are back.** A page could hold only 16 settings, so the Display page's last ones
+  (texture pack, saving textures, the frame counter, two-screen scenes, V-sync) never showed; v0.9.5 already missed
+  most of them. All 21 show now.
+- **Cutscene focus** (Settings > Display, off by default): in cutscenes, things far behind the nearest people blur a
+  little, like a camera's focus.
+
+**Reporting a problem**
+- **Settings > Game > Report a bug** saves a report file with the port's version, your game's version, your settings and
+  the end of the log (with your folder names and your user name taken out, also on other drives), opens its folder, and
+  opens the bug form on GitHub with the version and computer filled in. Attach the file to the form. On Linux the folder
+  opens even when its name has an apostrophe in it.
+
+**For developers**
+- **Developer > Inspector** shows where you are (scene, room, entrance), Link's position, hearts, rupees, held item, keys,
+  and which story flags changed since entering the area.
+- **Developer > Go to any scene** lists every area by name.
+- **tools/ci_check.sh** builds the port without the game (to catch build errors) and checks the Python tools and
+  dialogue rules; `dot-github/workflows/checks.yml` runs it on GitHub for every push.
+- **tools/dialogue/dlgtool.py --no-rom** checks the dialogue rules' syntax without a ROM.
+
 ## v0.9.5: a shop board, Phantom Zelda's talk and switches, the Spirit Flute and steadier shadows
 
 Save states from 0.9.4 still load (only the port's own button and picture code changed).

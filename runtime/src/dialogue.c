@@ -171,6 +171,30 @@ static void put_code_hex(Units *s, const char *h, int nh) {   /* "08ff00000100":
     if (n & 1) b[n++] = 0;
     for (int i = 0; i < n; i += 2) put(s, (u16)(b[i] | b[i + 1] << 8));
 }
+/* Key and button names in the game's language (French and Spanish rules: Settings > Gameplay > Language). The names
+ * come in English from keybind.c / padbind.c ("Space", "arrow keys", "D-pad Up", "E key"); in a French or Spanish
+ * game they are put in that language. tools/dialogue/dlgtool.py has the same table, to check the lines' widths. */
+static const char *dlg_loc(const char *nm) {
+    int language_ds(void); int l = language_ds();
+    if ((l != 2 && l != 5) || !nm) return nm;
+    int fr = l == 2;
+    static const char k_words[][3][24] = {   /* (characters, not pointers: no relocated data in the core, which would move the states' memory) */
+        {"Space", "Espace", "Espacio"}, {"Shift", "Maj", "May\xc3\xbas"}, {"Right Shift", "Maj droite", "May\xc3\xbas der."},
+        {"Backspace", "Retour arri\xc3\xa8re", "Retroceso"}, {"Enter", "Entr\xc3\xa9" "e", "Intro"}, {"Tab", "Tab", "Tab"},
+        {"Up", "Haut", "Arriba"}, {"Down", "Bas", "Abajo"}, {"Left", "Gauche", "Izquierda"}, {"Right", "Droite", "Derecha"},
+        {"Ctrl", "Ctrl", "Ctrl"}, {"Right Ctrl", "Ctrl droite", "Ctrl der."}, {"Alt", "Alt", "Alt"}, {"Right Alt", "Alt Gr", "Alt Gr"},
+        {"arrow keys", "fl\xc3\xa8" "ches", "flechas"}, {"arrow key", "fl\xc3\xa8" "che", "flecha"},
+        {"Down arrow key", "fl\xc3\xa8" "che du bas", "flecha abajo"}, {"key", "touche", "tecla"},
+    };
+    for (size_t i = 0; i < sizeof k_words / sizeof k_words[0]; i++) if (!strcmp(nm, k_words[i][0])) return k_words[i][fr ? 1 : 2];
+    static char b[4][64]; static int r; char *o = b[r++ & 3];
+    size_t n = strlen(nm);
+    if (n > 5 && !strcmp(nm + n - 5, " keys")) { snprintf(o, 64, "%s %.*s", fr ? "touches" : "teclas", (int)(n - 5), nm); return o; }
+    if (n > 4 && !strcmp(nm + n - 4, " key")) { snprintf(o, 64, "%s %.*s", fr ? "touche" : "tecla", (int)(n - 4), nm); return o; }
+    if (!strncmp(nm, "D-pad ", 6)) { snprintf(o, 64, "%s %s", fr ? "croix" : "cruceta", dlg_loc(nm + 6)); for (char *q = o + (fr ? 6 : 8); *q; q++) *q = (char)tolower((u8)*q); return o; }
+    return nm;
+}
+
 /* one replacement line to units for a control scheme */
 static void put_line(Units *s, const char *t, const char *end, int scheme) {
     while (t < end) {
@@ -184,6 +208,7 @@ static void put_line(Units *s, const char *t, const char *end, int scheme) {
                 else if (n > 2 && k[0] == 'K' && (k[1] == ':' || (k[1] == 'U' && k[2] == ':'))) {   /* a keyboard key, as bound */
                     int up = k[1] == 'U', skip = up ? 3 : 2;
                     const char *nm = keybind_text(k + skip, n - skip, up);
+                    if (nm && !up) nm = dlg_loc(nm);
                     if (nm) put_utf8(s, nm, nm + strlen(nm)); else put_utf8(s, t, c + 1);
                 }
                 else {
@@ -196,11 +221,12 @@ static void put_line(Units *s, const char *t, const char *end, int scheme) {
                             if ((int)strlen(PAD_TOKENS[b]) == n && !strncmp(k, PAD_TOKENS[b], (size_t)n)) {
                                 const char *nm = padbind_token(k, n, dlg_pad_style(scheme));   /* the button now doing that job */
                                 if (!nm) nm = PAD_NAMES[dlg_pad_style(scheme) == 2 && g_pad_ns_layout ? 3 : dlg_pad_style(scheme)][b];
+                                nm = dlg_loc(nm);
                                 put_utf8(s, nm, nm + strlen(nm)); done = 1;
                             }
                         if (!done) {   /* a job with no DS button of its own ({PARTNER}): only the binding names it */
                             const char *nm = padbind_token(k, n, dlg_pad_style(scheme));
-                            if (nm) { put_utf8(s, nm, nm + strlen(nm)); done = 1; }
+                            if (nm) { nm = dlg_loc(nm); put_utf8(s, nm, nm + strlen(nm)); done = 1; }
                         }
                         if (!done) put_utf8(s, t, c + 1);
                     }
@@ -246,13 +272,19 @@ static int rewrite(const char *file, int msg, const u16 *u, int n, int scheme, U
     int emitted = 0;
 #define EMIT_SEP() do { if (emitted++) put(out, '\n'); } while (0)
     for (int pg = 0; pg < npages;) {
-        const Rule *r = NULL;
-        for (int i = 0; i < g_nrules; i++)
-            if (g_rules[i].msg == msg && g_rules[i].p0 == pg && !strcmp(g_rules[i].file, file) && rule_now(&g_rules[i])) { r = &g_rules[i]; break; }
-        if (r && r->p1 < npages) {
-            int a = st[pg * 3], lb = (r->p1 + 1) * 3; if (lb > nl) lb = nl;
-            int b = st[lb] - 1;
-            u32 got = crc_units(u, a, b);
+        /* the rule for this page: each language's page has its own (its CRC tells them apart), so the first rule
+         * whose CRC matches, else the first one named (to log the mismatch) */
+        const Rule *r = NULL; u32 got = 0; int lb = 0;
+        for (int i = 0; i < g_nrules; i++) {
+            const Rule *q = &g_rules[i];
+            if (q->msg != msg || q->p0 != pg || q->p1 >= npages || strcmp(q->file, file) || !rule_now(q)) continue;
+            int qa = st[pg * 3], qlb = (q->p1 + 1) * 3; if (qlb > nl) qlb = nl;
+            u32 c = crc_units(u, qa, st[qlb] - 1);
+            if (!r || c == q->crc) { r = q; got = c; lb = qlb; }
+            if (c == q->crc) break;
+        }
+        if (r) {
+            int a = st[pg * 3], b = st[lb] - 1;
             static int log = -1; if (log < 0) log = getenv("PH_DLGLOG") != NULL;
             if (log && got != r->crc) {
                 fprintf(stderr, "[dialogue] %s %d page %d: CRC %08x, rule has %08x (left as is):", file, msg, pg, got, r->crc);
@@ -663,12 +695,14 @@ int dialogue_rule_mentions(const char *file, int msg, const char *token) {
 #include "romfs.h"
 #include "gamestate.h"
 typedef struct { char name[24]; u8 head[64]; } StFile;
-static StFile g_stf[48]; static int g_nstf = -1;
+/* (each language's copy of a file is its own entry, under the same name: a rule names the page and its CRC, so a
+ * French or Spanish rule only matches its own language's page) */
+static StFile g_stf[160]; static int g_nstf = -1;
 static void st_list_cb(const char *name, void *ctx) {
-    (void)ctx;
+    const char *dir = ctx;
     size_t n = strlen(name);
-    if (g_nstf >= 48 || n < 5 || strcmp(name + n - 4, ".bmg")) return;
-    char path[96]; snprintf(path, sizeof path, "English/Message/%s", name);
+    if (g_nstf >= 160 || n < 5 || strcmp(name + n - 4, ".bmg")) return;
+    char path[96]; snprintf(path, sizeof path, "%s/%s", dir, name);
     u32 sz; const u8 *f = romfs_file(path, &sz);
     if (!f || sz < 64) return;
     StFile *e = &g_stf[g_nstf++];
@@ -742,7 +776,11 @@ static void st_patch(StLoaded *L) {
 void dialogue_st_frame(void) {
     init_once();
     if (!g_enabled) return;
-    if (g_nstf < 0) { g_nstf = 0; romfs_list("English/Message", st_list_cb, NULL); }
+    if (g_nstf < 0) {
+        g_nstf = 0;
+        static const char k_dirs[3][16] = {"English/Message", "French/Message", "Spanish/Message"};   /* (characters, not pointers, as k_words) */
+        for (int i = 0; i < 3; i++) romfs_list(k_dirs[i], st_list_cb, (void *)k_dirs[i]);
+    }
     static u64 next; static u32 last_key;
     u32 key = gs_scene_key() ^ (u32)gs_ui_mode() << 20;
     if (key == last_key && g_frames < next) return;

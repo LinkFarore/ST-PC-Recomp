@@ -112,6 +112,23 @@ class Seg:
             self.key(k, after=12)
         return False
 
+    def talk_out(self, least=10, most=40):
+        """A through the messages up (at least `least` presses, as the English runs had; on until no message shows,
+        for languages with more pages), A held 20 frames apart"""
+        quiet = 0
+        for k in range(most):
+            if k >= least:
+                quiet = quiet + 1 if " msg 0 " in self.state()[1] and self.st.cmd("answers") == "ok 0" else 0
+                if quiet >= 3: break
+            self.key("A", after=20)
+
+    def left_hand(self):
+        """file 1 > Start > Options > Hand Settings: Left Hand, OK, Yes (measured 2026-12-19); ends at Adventure / Battle"""
+        def tap(x, y, after):
+            self.st.cmd(f"touch {x} {y}"); self.st.run(6); self.st.cmd("untouch"); self.st.run(after)
+        self.st.run(30); tap(128, 62, 70); tap(128, 119, 70); tap(217, 179, 120); tap(236, 128, 40); tap(195, 180, 60); tap(190, 110, 90)
+        self.notes.append("     (file 1 set to Left Hand: %s)" % ("yes" if self.st.peek32(0x0204a0f0) & 0xFF == 1 else "NO"))
+
     def to_file_list(self):
         """boot to the file list: Start / Action past the opening and the title, A past messages"""
         self.st.run(600)
@@ -125,6 +142,8 @@ class Seg:
             if self.wait(at_list, 120):
                 break
             self.press("action", after=4)
+        if os.environ.get("ST_LEFTHAND"):   # file 1 set to Left Hand in its Options (then at Adventure / Battle)
+            self.left_hand()
         self.st.run(60)
 
     def check(self, ok, what):
@@ -210,7 +229,8 @@ def seg_aboda():
     s.key("DOWN", after=20)
     s.shot("answer2")
     s.press("action", after=60)
-    for _ in range(3):           # talk on: the rest of the conversation ("Hold on.": Zelda waits)
+    for _ in range(12):          # talk on: the rest of the conversation ("Hold on.": Zelda waits; more pages in French or Spanish)
+        if " msg 0 " in s.state()[1] and s.st.cmd("answers") == "ok 0": break
         s.press("action", after=50)
     s.stick(-1, 0.3, 30)         # and step away from her
     s.shot("after_talk")
@@ -381,7 +401,7 @@ def seg_zelda():
     s.check("d_main" in st.cmd("where"), "the Tower of Spirits")
     for x, z in ((-14, -3), (0, -16), (15, -3)):   # the floor's three Tears of Light
         put(x, z); st.run(30)
-        for _ in range(12): s.key("A", after=20)
+        s.talk_out(12)
     st.run(180)
     m = re.search(r"act:PHTM ([0-9a-f]{8})", st.cmd("near 60"))   # (where the floor's Phantom is: the heap differs per revision)
     s.check(m is not None, "a Phantom on the floor")
@@ -393,7 +413,7 @@ def seg_zelda():
         st.run(1)
     s.press("slash", hold=1, after=232)
     s.press("action", after=320)             # Zelda: the stunned Phantom is a target
-    for _ in range(10): s.key("A", after=20)
+    s.talk_out(10)
     st.run(60)
     s.check(zl()[0] == "1", "Zelda is in the Phantom (her icons are up)")
     s.shot("possessed")

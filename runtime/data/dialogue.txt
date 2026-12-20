@@ -1501,3 +1501,1215 @@ to hop down that way.
 I can slip past him when
 he's looking the other way
 if you lead me past him.
+
+# ==== Spirit Tracks in French and Spanish ======================================================
+# The same pages in the two other languages the USA cartridges carry (Settings > Gameplay > Language).
+# Each rule names the French or Spanish page by its own CRC, so it applies only in that language.
+# Key names ({K:...}) and pad names are put in the game's language by dialogue.c.
+
+# ---- français --------------------------------------------------------------------------------
+@ st:select 33 0 f90aa4c6
+De quel côté placer les
+commandes du train?
+{06000000}Droite{06000100}Gauche
+
+@ st:village 138 3 9b2c3c9c
+Pour te déplacer, utilise
+les {c2}{K:movekeys}{c0} ou {c2}clique{c0}
+là où tu veux aller!
+--pad
+Pour te déplacer, pousse
+le {c2}stick gauche{c0} dans la
+direction où tu veux aller!
+
+@ st:village 138 4 050f7762
+Pour parler aux gens ou
+ramasser des objets, va
+vers eux et appuie sur
+{c2}{K:action}{c0}!
+--pad
+Pour parler aux gens ou
+ramasser des objets, va
+vers eux et appuie sur {c2}{A}{c0}!
+
+@ st:village 182 0 ba182349
+Hé! Ho! {NAME}!
+Par ici! Par iciiii!
+
+@ st:village 183 1 cd8d292b
+Si tu veux parler à
+quelqu'un, approche-toi
+et appuie sur {c2}{K:action}{c0}.
+--pad
+Si tu veux parler à
+quelqu'un, approche-toi
+et appuie sur {c2}{A}{c0}.
+
+@ st:village 183 5 f8c0f9fd
+Pour ramasser quelque
+chose, approche-toi et
+appuie sur {c2}{K:action}{c0}.
+--pad
+Pour ramasser quelque
+chose, approche-toi et
+appuie sur {c2}{A}{c0}.
+
+@ st:village 183 6 6ac02e10
+Et pour le jeter, appuie
+encore sur {c2}{K:action}{c0}: il part
+droit devant toi!
+--pad
+Et pour le jeter, appuie
+encore sur {c2}{A}{c0}: il part
+droit devant toi!
+
+@ st:village 121 4 88fe49c6
+Tu n'as qu'à appuyer sur
+{c2}{K:roll}{c0} en marchant pour
+rouler dans cette direction.
+--pad
+Tu n'as qu'à appuyer sur {c2}{B}{c0}
+en poussant le stick dans
+la direction voulue.
+
+@ st:village 200 2 01aab53c
+Si tu veux monter à bord
+de ton train, {c2}parle-moi{c0}!
+
+@ st:castle_town 110 2 f0db3563
+Si tu veux monter à bord,
+tu n'as qu'à {c2}me parler{c0}!
+
+@ st:forest 64 1 01aab53c
+Si tu veux monter à bord
+de ton train, {c2}parle-moi{c0}!
+
+@ st:castle 77 0 62d9ce77
+Pour réaliser une attaque
+d'estoc, mets-toi face à la
+cible et appuie sur {c2}{K:action}{c0}!
+--pad
+Pour réaliser une attaque
+d'estoc, mets-toi face à la
+cible et appuie sur {c2}{A}{c0}!
+
+@ st:castle 78 1 fbfd4c9b
+Il suffit d'appuyer sur
+{c2}{K:slash}{c0} face à ta cible.
+--pad
+Il suffit d'appuyer sur
+{c2}{X}{c0} face à ta cible.
+
+@ st:castle 214 1 44bf39ea
+Appuyez sur {c2}{K:slash}{c0} pour
+frapper, ou sur {c2}{K:spin}{c0} pour
+une attaque tournoyante.
+--pad
+Appuyez sur {c2}{X}{c0} pour
+frapper, ou sur {c2}{Y}{c0} pour
+une attaque tournoyante.
+
+@ st:dungeon 122 1 78c9424e
+Appuyez sur {c2}{K:item}{c0}: un
+tourbillon part droit devant.
+Maintenez-le pour viser!
+--pad
+Appuyez sur {c2}{RB}{c0}: un
+tourbillon part droit devant.
+Maintenez-le pour viser!
+
+@ st:dungeon 123 0 135c87d4
+Vous avez obtenu un {c1}arc et
+des flèches{c0}! Appuyez sur
+{c2}{K:item}{c0} pour tirer droit devant.
+--pad
+Vous avez obtenu un {c1}arc et
+des flèches{c0}! Appuyez sur
+{c2}{RB}{c0} pour tirer droit devant.
+
+@ st:dungeon 123 1 20172a32
+Maintenez {c2}{K:item}{c0} et visez
+avec les {c2}{K:movekeys}{c0},
+puis relâchez pour tirer!
+--pad
+Maintenez {c2}{RB}{c0} et visez
+avec le {c2}stick gauche{c0},
+puis relâchez pour tirer!
+
+@ st:dungeon 125 0 917da2a9
+Vous avez obtenu le {c1}fouet{c0}!
+Appuyez sur {c2}{K:item}{c0} pour le
+faire claquer!
+--pad
+Vous avez obtenu le {c1}fouet{c0}!
+Appuyez sur {c2}{RB}{c0} pour le
+faire claquer!
+
+@ st:dungeon 125 1 c2f9eb42
+{c2}Visez{c0} un objet pour vous
+y accrocher et vous
+balancer!
+
+@ st:dungeon 125 2 defa209b
+{c2}Visez{c0} certains objets
+volants pour vous faire
+transporter.
+
+@ st:dungeon 126 1 888855f8
+Maintenez {c2}{K:item}{c0} et tracez
+sur le sable pour qu'il
+forme un mur!
+--pad
+Maintenez {c2}{RB}{c0} et tracez
+sur le sable pour qu'il
+forme un mur!
+
+@ st:dungeon 127 0-1 a4fde5e2
+Vous avez obtenu l'{c1}arc de
+lumière{c0}! Maintenez {c2}{K:item}{c0}
+pour viser...
+... et relâchez pour tirer
+des flèches de lumière
+sacrée!
+--pad
+Vous avez obtenu l'{c1}arc de
+lumière{c0}! Maintenez {c2}{RB}{c0}
+pour viser...
+... et relâchez pour tirer
+des flèches de lumière
+sacrée!
+
+@ st:maingame 3 1 4b0bc12b
+Appuyez sur {c2}{K:item}{c0} pour
+lancer une bombe devant
+vous. Maintenez pour viser.
+--pad
+Appuyez sur {c2}{RB}{c0} pour
+lancer une bombe devant
+vous. Maintenez pour viser.
+
+@ st:maingame 5 1 f4afba69
+Approchez-vous d'une porte
+et appuyez sur {c2}{K:action}{c0}. Elle
+ne sert qu'une seule fois.
+--pad
+Approchez-vous d'une porte
+et appuyez sur {c2}{A}{c0}. Elle
+ne sert qu'une seule fois.
+
+@ st:maingame 50 1 928fc176
+Elle est dans la barre
+Menu ({c2}{K:menu}{c0}). Choisissez-la
+pour la boire, une fois.
+--pad
+Elle est dans la barre
+Menu ({c2}{BACK}{c0}). Choisissez-la
+pour la boire, une fois.
+
+@ st:maingame 51 2 928fc176
+Elle est dans la barre
+Menu ({c2}{K:menu}{c0}). Choisissez-la
+pour la boire, une fois.
+--pad
+Elle est dans la barre
+Menu ({c2}{BACK}{c0}). Choisissez-la
+pour la boire, une fois.
+
+@ st:maingame 52 1 928fc176
+Elle est dans la barre
+Menu ({c2}{K:menu}{c0}). Choisissez-la
+pour la boire, une fois.
+--pad
+Elle est dans la barre
+Menu ({c2}{BACK}{c0}). Choisissez-la
+pour la boire, une fois.
+
+@ st:forest 196 0 c2a52d25
+Chaque tube de ta flûte
+a sa propre touche.
+Maintiens-la pour jouer.
+--pad
+Chaque tube de ta flûte
+a son propre bouton.
+Maintiens-le pour jouer.
+
+@ st:forest 196 1 c409b363
+De gauche à droite: {c2}{K:ds_l}{c0}, {c2}{K:slash}{c0},
+{c2}{K:spin}{c0}, {c2}{K:action}{c0}, {c2}{K:roll}{c0}, {c2}{K:item}{c0}.
+Ils sont montrés en haut.
+--pad
+De gauche à droite: {c2}{LB}{c0}, {c2}{X}{c0},
+{c2}{Y}{c0}, {c2}{A}{c0}, {c2}{B}{c0}, {c2}{RB}{c0}.
+Ils sont montrés en haut.
+
+@ st:forest 198 1 c04dd0f3
+Quand tu auras assez
+répété,{08000b000500} appuie sur {c2}{K:menu}{c0}
+pour poser ta flûte.
+--pad
+Quand tu auras assez
+répété,{08000b000500} appuie sur {c2}{BACK}{c0}
+pour poser ta flûte.
+
+@ st:shop 18 0 c6288ade
+Si un article t'intéresse,
+{c2}choisis{c0}-le!
+
+@ st:shop 19 0 66ec3191
+Ah... euh, si un article
+t'intéresse, {c2}choisis{c0}-le...
+Bien, si tu veux...
+
+@ st:shop 20 0 76657214
+Si y'a de quoi qui
+t'intéresse, {c2}choisis{c0}-le!
+
+@ st:shop 21 0 1a645120
+Si un article t'intéresse,
+{c2}choisis{c0}-le! Héhéhé...
+
+@ st:shop 22 0 06f12698
+Si tu veux quelque chose,
+{c2}choisis{c0}-le!
+
+@ st:intrain 119 0 06c4c52a
+Il y a quelque chose qui
+t'intéresse? Choisis ce
+qui te plaît.
+
+@ st:collect 7 0-1 dc6d7cee
+J'ai un service à te
+demander en personne.
+{c2}Choisis{c0} l'{c1}icône carte{c0} et tu
+pourras recopier mes
+indications sur ta carte.
+
+@ st:train 16 1-2 8e3d69c1
+Choisis une gare avec
+les {c2}{K:movekeys}{c0} et {c2}{K:action}{c0}:
+l'itinéraire s'y trace
+tout seul!
+--pad
+Choisis une gare avec la
+{c2}croix{c0} et appuie sur {c2}{A}{c0}:
+l'itinéraire s'y trace
+tout seul!
+
+@ st:train 17 2 d26cc3f7
+... appuie sur {c2}{K:item}{c0}
+({c1}route{c0}) pour en tracer
+un nouveau.
+--pad
+... appuie sur {c2}{RB}{c0}
+({c1}route{c0}) pour en tracer
+un nouveau.
+
+@ st:train 8 1 2a3815fe
+Puis, d'un geste rapide et
+précis, {c2}tire{c0} sur ce que tu
+vises. »
+
+@ st:train_extra 2 1 293bc06d
+Pousse {c2}vers le haut{c0} ou
+{c2}vers le bas{c0} pour bouger
+le levier et régler la vitesse.
+
+@ st:train_extra 6 0 5705dc79
+Appuie sur {c2}{K:action}{c0} pour
+tirer au canon sur l'ennemi
+au centre de ta vue!
+--pad
+Appuie sur {c2}{A}{c0} pour
+tirer au canon sur l'ennemi
+au centre de ta vue!
+
+@ st:train_extra 6 2 8adb7190
+Pour regarder autour, tiens
+{c2}{K:camera_left}{c0}, {c2}{K:camera_right}{c0}, {c2}{K:camera_up}{c0} ou {c2}{K:camera_down}{c0},
+ou fais glisser à l'écran.
+--pad
+Pour regarder autour de
+toi, utilise le
+{c2}stick droit{c0}.
+
+@ st:train_extra 6 3 46872727
+Regarde en haut, en bas,
+à gauche et à droite pour
+surveiller partout.
+
+@ st:train_extra 11 1 1dff4212
+Pousse {c2}à gauche{c0} ou
+{c2}à droite{c0} pour changer
+l'aiguillage.
+
+@ st:train_extra 35 1 6038a3da
+Pousse {c2}à gauche{c0} ou
+{c2}à droite{c0} pour prendre
+la voie de ce côté!
+
+@ st:train_extra 29 1 c4692235
+Maintiens {c2}{K:roll}{c0} pour la tirer
+et donner un bon coup
+de sifflet!
+--pad
+Maintiens {c2}{B}{c0} pour la tirer
+et donner un bon coup
+de sifflet!
+
+@ st:train_extra 29 2 2cc9f60f
+Pour regarder autour, tiens
+{c2}{K:camera_left}{c0}, {c2}{K:camera_right}{c0}, {c2}{K:camera_up}{c0} ou {c2}{K:camera_down}{c0},
+ou fais glisser à la souris.
+--pad
+Pour regarder autour de
+toi, utilise le
+{c2}stick droit{c0}.
+
+@ st:select 67 0 b23f7fcd
+{08000a000000}Parlez dans le micro
+ou maintenez {c2}{K:blow}{c0}.
+--pad
+{08000a000000}Parlez dans le micro
+ou maintenez {c2}{L3}{c0}.
+
+@ st:select 30 0 b4719546
+Copie en cours...
+Ne fermez pas le jeu.
+
+@ st:select 40 0 266edb25
+Effacement en cours...
+Ne fermez pas le jeu.
+
+@ st:select 50 0 30785299
+{08000a000000}Sauvegarde en cours...
+Ne fermez pas le jeu.
+
+@ st:maingame 112 0 30785299
+{08000a000000}Sauvegarde en cours...
+Ne fermez pas le jeu.
+
+@ st:regular 37 0 36a36d9d
+Chargement impossible.
+Fermez le jeu et
+réessayez.
+
+@ st:regular 38 0 2e851b5d
+Sauvegarde impossible.
+Fermez le jeu et
+réessayez.
+
+@ st:castle 195 0-1 65e8b9aa free
+Appuie sur {c2}{K:partner}{c0} pour me
+contrôler, puis fais-moi
+marcher avec les {c2}{K:movekeys}{c0}.
+Appuie encore sur {c2}{K:partner}{c0}
+pour reprendre la main!
+--pad
+Appuie sur {c2}{PARTNER}{c0}
+pour me contrôler, puis
+guide-moi au {c2}stick gauche{c0}.
+Appuie encore sur
+{c2}{PARTNER}{c0} pour revenir!
+
+@ st:castle 195 0-1 65e8b9aa drawn
+{c2}Maintiens {K:partner}{c0} et dirige
+avec les {c2}{K:movekeys}{c0} pour
+{c2}tracer{c0} mon chemin.
+Relâche, et je le suivrai
+pendant que tu bouges!
+--pad
+{c2}Maintiens {PARTNER}{c0} et
+dirige au {c2}stick gauche{c0}
+pour {c2}tracer{c0} mon chemin.
+Relâche, et je le suivrai
+pendant que tu bouges!
+
+@ st:castle 196 1 aa63d484
+Lorsque je suis loin de toi,
+appuie sur {c2}{K:partner}{c0} pour
+voir où je suis!
+--pad
+Lorsque je suis loin de toi,
+appuie sur {c2}{PARTNER}{c0} pour
+voir où je suis!
+
+@ st:castle 197 1 1322fc3f
+{c2}Maintiens {K:partner}{c0} pour que
+je te rejoigne là où
+tu es!
+--pad
+{c2}Maintiens {PARTNER}{c0}
+pour que je te rejoigne
+là où tu es!
+
+@ st:dungeon 69 0 f82754a9 free
+Pour me faire bouger,
+appuie sur {c2}{K:partner}{c0}, puis
+dirige-moi avec les {c2}{K:movekeys}{c0}.
+--pad
+Pour me faire bouger,
+appuie sur {c2}{PARTNER}{c0},
+puis guide-moi au {c2}stick{c0}.
+
+@ st:dungeon 69 0 f82754a9 drawn
+Pour me faire bouger,
+{c2}maintiens {K:partner}{c0} et trace
+mon chemin aux {c2}{K:movekeys}{c0}.
+--pad
+Pour me faire bouger,
+{c2}maintiens {PARTNER}{c0} et
+trace mon chemin au {c2}stick{c0}.
+
+@ st:dungeon 69 1 e116944f free
+J'irai partout où tu
+me feras marcher.
+
+@ st:dungeon 69 2 7fe66f0b free
+Tu veux bien me montrer
+où aller?
+
+@ st:dungeon 70 1 4d4a465a
+Quand je suis loin de toi,
+appuie sur {c2}{K:partner}{c0} pour me
+trouver et me guider.
+--pad
+Quand je suis loin de toi,
+appuie sur {c2}{PARTNER}{c0}
+pour me guider.
+
+@ st:dungeon 71 1 9caebdfd
+Lorsque nous sommes
+séparés, {c2}maintiens {K:partner}{c0}
+et je te rejoindrai.
+--pad
+Si nous sommes séparés,
+{c2}maintiens {PARTNER}{c0} et
+je te rejoindrai.
+
+@ st:castle 79 0 0d861a51
+Pour réaliser une attaque
+tourbillon, appuie sur {c2}{K:spin}{c0}
+ou tourne autour de toi
+avec la souris!
+--pad
+Pour réaliser une attaque
+tourbillon, appuie
+simplement sur {c2}{Y}{c0}!
+
+@ st:village 155 1 2b00aa21
+Pour la réussir, appuie sur
+{c2}{K:spin}{c0} (ou trace trois
+cercles autour de toi).
+--pad
+Pour la réussir, appuie
+simplement sur {c2}{Y}{c0}.
+
+@ st:maingame 78 3 0a5cda7b
+Appuyez sur {c2}{K:spin}{c0} (ou tracez
+trois cercles autour de
+vous) pour la déclencher.
+--pad
+Appuyez sur {c2}{Y}{c0} pour
+la déclencher.
+
+@ st:dungeon 124 0 19768d9b
+Vous avez obtenu le
+{c1}boomerang{c0}! Maintenez {c2}{K:item}{c0}
+et dirigez: il suit le trajet!
+--pad
+Vous avez obtenu le
+{c1}boomerang{c0}! Maintenez {c2}{RB}{c0}
+et dirigez: il suit le trajet!
+
+@ st:train_extra 3 1 75266109
+Maintiens {c2}{K:roll}{c0} pour {c2}tirer{c0}
+la corde et donner un
+coup de sifflet!
+--pad
+Maintiens {c2}{B}{c0} pour {c2}tirer{c0}
+la corde et donner un
+coup de sifflet!
+
+@ st:train_extra 5 0 a5701936
+Pousse {c2}vers le haut{c0} pour
+mettre le levier en position
+{080500000000} et accélérer.
+
+@ st:train_extra 28 1 c0e6fa24
+Pousse {c2}vers le haut{c0} ou
+{c2}vers le bas{c0} pour changer
+de vitesse!
+
+@ st:train_extra 28 2 e490971e
+Descends à {080500000100} pour la
+marche arrière. Elle sert
+aussi de {c1}frein d'urgence{c0}!
+
+@ st:village 328 4 45d2d12a
+Lève ton filet à pinpins
+et appuie chur {c2}{K:action}{c0}
+au bon moment!
+--pad
+Lève ton filet à pinpins
+et appuie chur {c2}{A}{c0}
+au bon moment!
+
+@ st:village 333 5 45d2d12a
+Lève ton filet à pinpins
+et appuie chur {c2}{K:action}{c0}
+au bon moment!
+--pad
+Lève ton filet à pinpins
+et appuie chur {c2}{A}{c0}
+au bon moment!
+
+@ st:dungeon 156 0-1 0b95ede1
+{c2}Appuie sur {K:action}{c0} près
+d'un bloc pour le saisir,
+puis avance ou recule pour
+le déplacer.
+--pad
+{c2}Appuie sur {A}{c0} près d'un
+bloc pour le saisir, puis
+incline le stick pour le
+pousser ou le tirer.
+
+@ st:tower 100 1 b35d3db8
+Si tu {c2}appuies sur {K:action}{c0}
+près d'un {c3}œil spectral{c0}, je
+me téléporterai où il est!
+--pad
+Si tu {c2}appuies sur {A}{c0}
+près d'un {c3}œil spectral{c0}, je
+me téléporterai où il est!
+
+@ st:tower 34 1-2 dae5d133
+{c2}Appuie sur {K:action}{c0} près de
+moi pour {c2}monter{c0}!
+Pour descendre, amène-moi
+au bord et {c2}appuie sur {K:roll}{c0}!
+--pad
+{c2}Appuie sur {A}{c0} près de
+moi pour {c2}monter{c0}!
+Pour descendre, amène-moi
+au bord et {c2}appuie sur {B}{c0}!
+
+@ st:dungeon 78 1 0be57c57
+Pour descendre, amène-moi
+au bord et {c2}appuie sur {K:roll}{c0}
+pour sauter de ce côté.
+--pad
+Pour descendre, amène-moi
+au bord et {c2}appuie sur {B}{c0}
+pour sauter de ce côté.
+
+@ st:castle 193 1 b7bf4971 free
+{NAME}, essaie
+d'attirer son attention,
+puis guide-moi!
+
+# ---- español ---------------------------------------------------------------------------------
+@ st:select 33 0 70799bdb
+¿En qué lado quieres los
+controles del tren?
+{06000000}Derecha{06000100}Izquierda
+
+@ st:village 138 5 b95c0843
+Usa las {c2}{K:movekeys}{c0} o {c2}haz
+clic{c0} donde quieras ir y
+avanzarás en esa dirección.
+--pad
+Inclina el {c2}stick izquierdo{c0}
+hacia donde quieras ir y
+avanzarás en esa dirección.
+
+@ st:village 138 6 7583508c
+Y para hablar con alguien
+o recoger objetos, ponte
+delante y pulsa {c2}{K:action}{c0}.
+--pad
+Y para hablar con alguien
+o recoger objetos, ponte
+delante y pulsa {c2}{A}{c0}.
+
+@ st:village 182 0 d4e31551
+¡Eh, tú, {NAME}!
+¡Aquí! ¡Aquííí!
+
+@ st:village 183 1 47edbda0
+Cuando quieras hablar
+con alguien, ¡acércate
+y pulsa {c2}{K:action}{c0}!
+--pad
+Cuando quieras hablar
+con alguien, ¡acércate
+y pulsa {c2}{A}{c0}!
+
+@ st:village 183 6 c299eab9
+Para levantar un objeto,
+acércate y pulsa {c2}{K:action}{c0}.
+--pad
+Para levantar un objeto,
+acércate y pulsa {c2}{A}{c0}.
+
+@ st:village 183 7 ee95d100
+Y para lanzarlo... ¡vuelve
+a pulsar {c2}{K:action}{c0} y saldrá
+hacia donde mires!
+--pad
+Y para lanzarlo... ¡vuelve
+a pulsar {c2}{A}{c0} y saldrá
+hacia donde mires!
+
+@ st:village 121 5 a9b9739b
+¡Vamos, pulsa {c2}{K:roll}{c0}
+mientras caminas para
+rodar en esa dirección!
+--pad
+¡Vamos, pulsa {c2}{B}{c0} con el
+stick hacia donde
+quieras rodar!
+
+@ st:village 200 1 23ecd9cb
+Cuando quieras subirte al
+tren, {c2}háblame{c0},
+¿de acuerdo?
+
+@ st:castle_town 110 1 23ecd9cb
+Cuando quieras subirte al
+tren, {c2}háblame{c0},
+¿de acuerdo?
+
+@ st:forest 64 1 23ecd9cb
+Cuando quieras subirte al
+tren, {c2}háblame{c0},
+¿de acuerdo?
+
+@ st:castle 77 0 b5f0517e
+¡Para realizar un ataque
+a un objetivo fijado, ponte
+delante y pulsa {c2}{K:action}{c0}!
+--pad
+¡Para realizar un ataque
+a un objetivo fijado, ponte
+delante y pulsa {c2}{A}{c0}!
+
+@ st:castle 78 0 4904f815
+Para ejecutar un corte
+guiado, pulsa {c2}{K:slash}{c0}
+mirando a tu objetivo.
+--pad
+Para ejecutar un corte
+guiado, pulsa {c2}{X}{c0}
+mirando a tu objetivo.
+
+@ st:castle 214 1 ffea9f92
+Pulsa {c2}{K:slash}{c0} para dar un
+tajo o {c2}{K:spin}{c0} para hacer
+un ataque giratorio.
+--pad
+Pulsa {c2}{X}{c0} para dar un
+tajo o {c2}{Y}{c0} para hacer
+un ataque giratorio.
+
+@ st:dungeon 122 1 aff47b34
+¡Pulsa {c2}{K:item}{c0} para lanzar
+un torbellino al frente, o
+mantenlo para apuntar!
+--pad
+¡Pulsa {c2}{RB}{c0} para lanzar
+un torbellino al frente, o
+mantenlo para apuntar!
+
+@ st:dungeon 123 0 ab2f6d42
+¡Has conseguido el {c1}arco y
+las flechas{c0}! Pulsa {c2}{K:item}{c0}
+para disparar al frente.
+--pad
+¡Has conseguido el {c1}arco y
+las flechas{c0}! Pulsa {c2}{RB}{c0}
+para disparar al frente.
+
+@ st:dungeon 123 1 897b0838
+Mantén {c2}{K:item}{c0} y apunta con
+las {c2}{K:movekeys}{c0}; suéltalo
+para disparar.
+--pad
+Mantén {c2}{RB}{c0} y apunta con
+el {c2}stick izquierdo{c0}; suéltalo
+para disparar.
+
+@ st:dungeon 125 0 0a622af5
+¡Has conseguido el
+{c1}látigo{c0}! ¡Pulsa {c2}{K:item}{c0}
+para hacerlo restallar!
+--pad
+¡Has conseguido el
+{c1}látigo{c0}! ¡Pulsa {c2}{RB}{c0}
+para hacerlo restallar!
+
+@ st:dungeon 125 1 ba44f39d
+Además, {c2}apunta{c0} a algún
+saliente para engancharte
+con el látigo y balancearte.
+
+@ st:dungeon 125 2-3 1c99c6e8
+{c2}Apunta{c0} a algunos objetos
+voladores para que te
+transporten.
+
+@ st:dungeon 126 0 029399b0
+¡Has conseguido el {c1}Báculo
+de las Arenas{c0}!
+
+Mantén {c2}{K:item}{c0} y traza sobre
+la arena para alzar
+columnas.
+--pad
+¡Has conseguido el {c1}Báculo
+de las Arenas{c0}!
+
+Mantén {c2}{RB}{c0} y traza sobre
+la arena para alzar
+columnas.
+
+@ st:dungeon 127 0-1 9769b95c
+¡Has conseguido
+el {c1}Arco de Luz{c0}! Mantén
+{c2}{K:item}{c0} para apuntar...
+y suéltalo para lanzar
+ráfagas de luz sagrada.
+--pad
+¡Has conseguido
+el {c1}Arco de Luz{c0}! Mantén
+{c2}{RB}{c0} para apuntar...
+y suéltalo para lanzar
+ráfagas de luz sagrada.
+
+@ st:maingame 3 1 529f08c0
+Pulsa {c2}{K:item}{c0} para lanzar
+una bomba al frente, o
+mantenlo para apuntar.
+--pad
+Pulsa {c2}{RB}{c0} para lanzar
+una bomba al frente, o
+mantenlo para apuntar.
+
+@ st:maingame 5 1 6f7022d1
+Acércate a una puerta y
+pulsa {c2}{K:action}{c0}. Solo puedes
+usar la llave una vez.
+--pad
+Acércate a una puerta y
+pulsa {c2}{A}{c0}. Solo puedes
+usar la llave una vez.
+
+@ st:maingame 50 1 479f79a4
+Para usarla, abre la barra
+Menú ({c2}{K:menu}{c0}) y elígela.
+Solo podrás usarla una vez.
+--pad
+Para usarla, abre la barra
+Menú ({c2}{BACK}{c0}) y elígela.
+Solo podrás usarla una vez.
+
+@ st:maingame 51 2 51ad15d2
+La encontrarás en la barra
+Menú ({c2}{K:menu}{c0}). Solo
+podrás usarla una vez.
+--pad
+La encontrarás en la barra
+Menú ({c2}{BACK}{c0}). Solo
+podrás usarla una vez.
+
+@ st:maingame 52 1 479f79a4
+Para usarla, abre la barra
+Menú ({c2}{K:menu}{c0}) y elígela.
+Solo podrás usarla una vez.
+--pad
+Para usarla, abre la barra
+Menú ({c2}{BACK}{c0}) y elígela.
+Solo podrás usarla una vez.
+
+@ st:forest 196 0 22095e08
+Cada tubo de la flauta
+tiene su tecla. Mantenla
+pulsada para tocar.{08000b000500}
+--pad
+Cada tubo de la flauta
+tiene su botón. Mantenlo
+pulsado para tocar.{08000b000500}
+
+@ st:forest 196 1 792e4030
+De izquierda a derecha:
+{c2}{K:ds_l}{c0}, {c2}{K:slash}{c0}, {c2}{K:spin}{c0}, {c2}{K:action}{c0},
+{c2}{K:roll}{c0} y {c2}{K:item}{c0}. Arriba se ven.
+--pad
+De izquierda a derecha:
+{c2}{LB}{c0}, {c2}{X}{c0}, {c2}{Y}{c0}, {c2}{A}{c0}, {c2}{B}{c0} y {c2}{RB}{c0}.
+Arriba se ven.
+
+@ st:forest 198 1 a8a862aa
+Cuando hayas terminado,{08000b000500}
+pulsa {c2}{K:menu}{c0} para
+descansar un rato.
+--pad
+Cuando hayas terminado,{08000b000500}
+pulsa {c2}{BACK}{c0} para
+descansar un rato.
+
+@ st:shop 18 0 4f619e37
+¡Si ves algo que te
+interese, {c2}elígelo{c0}!
+¡Estás en tu casa!
+
+@ st:shop 19 0 a0ed9cbf
+Si... Si ves algo que te
+guste... Esto... ah, sí,
+{c2}elígelo{c0}.
+
+@ st:shop 20 0 7f6eef80
+¡Oye! ¡Si ves algo que te
+llame la atención puedes
+{c2}elegirlo{c0}! ¡Sin miedo!
+
+@ st:shop 21 0 92f68be3
+¡Si ves algo que te
+interese, no dudes en
+{c2}elegirlo{c0}! ¡Ju, ju, ju!
+
+@ st:shop 22 0 9d116bb7
+¡{c2}Elige{c0} cualquier gorocosa
+que te parezca interesante!
+
+@ st:intrain 119 0 3e484e79
+¿Ves algo que te interese?
+Elige cualquier objeto
+que te guste.
+
+@ st:collect 7 1 425390aa
+la terraza del castillo.
+{c2}Elige{c0} el {c1}icono del mapa{c0}
+que aparece más abajo...
+
+@ st:train 16 1 6435364c
+Elige una estación con las
+{c2}{K:movekeys}{c0} y {c2}{K:action}{c0}:
+¡la ruta se trazará sola!
+--pad
+Elige una estación con la
+{c2}cruceta{c0} y pulsa {c2}{A}{c0}:
+¡la ruta se trazará sola!
+
+@ st:train 17 2 e8e831a7
+pulsa {c2}{K:item}{c0} ({c1}rumbo{c0})
+y traza uno nuevo.
+--pad
+pulsa {c2}{RB}{c0} ({c1}rumbo{c0})
+y traza uno nuevo.
+
+@ st:train 8 1 583eb2c3
+Después, lo único que
+tienes que hacer es {c2}tirar{c0}.
+                  -Alfonso-"
+
+@ st:train_extra 2 1 3c784f67
+Pulsa {c2}arriba{c0} o {c2}abajo{c0} para
+mover la palanca y elegir
+la velocidad.
+
+@ st:train_extra 6 0 f703c415
+Pulsa {c2}{K:action}{c0} para disparar
+el cañón al enemigo del
+centro de tu vista.
+--pad
+Pulsa {c2}{A}{c0} para disparar
+el cañón al enemigo del
+centro de tu vista.
+
+@ st:train_extra 6 2 86615eea
+Para mirar, mantén {c2}{K:camera_left}{c0},
+{c2}{K:camera_right}{c0}, {c2}{K:camera_up}{c0} o {c2}{K:camera_down}{c0}, o
+arrastra en la pantalla.
+--pad
+Para mirar alrededor,
+usa el {c2}stick derecho{c0}.
+
+@ st:train_extra 6 3 d7cebc71
+Mira arriba, abajo, a la
+izquierda y a la derecha
+para ver lo que te rodea.
+
+@ st:train_extra 11 0-1 033f3173
+Esto es el {c1}control de
+bifurcación{c0}.
+
+Pulsa {c2}izquierda{c0} o {c2}derecha{c0}
+según la ruta que desees
+tomar.
+
+@ st:train_extra 35 0-1 0025374c
+Esto es el {c3}control de
+bifurcación{c0}.
+
+Pulsa {c2}izquierda{c0} o {c2}derecha{c0}
+para tomar la vía hacia
+ese lado.
+
+@ st:train_extra 29 0 dab47f03
+Esta es la {c3}cuerda del
+silbato{c0}. ¡Mantén {c2}{K:roll}{c0}
+para tirar de ella!
+--pad
+Esta es la {c3}cuerda del
+silbato{c0}. ¡Mantén {c2}{B}{c0}
+para tirar de ella!
+
+@ st:train_extra 29 1 e00ed04a
+Para mirar alrededor, usa
+{c2}{K:camera_left}{c0}, {c2}{K:camera_right}{c0}, {c2}{K:camera_up}{c0}, {c2}{K:camera_down}{c0}
+o el ratón.
+--pad
+Y cuando quieras mirar a
+tu alrededor, ¡usa el
+{c2}stick derecho{c0}!
+
+@ st:select 67 0 41f5b29b
+{08000a000000}Habla hacia el micrófono
+o mantén {c2}{K:blow}{c0}.
+--pad
+{08000a000000}Habla hacia el micrófono
+o mantén {c2}{L3}{c0}.
+
+@ st:select 30 0 d8067f3e
+Copiando...
+No cierres el juego.
+
+@ st:select 40 0 2e838a55
+Borrando...
+No cierres el juego.
+
+@ st:select 50 0 1f95b15c
+{08000a000000}Guardando...
+No cierres el juego.
+
+@ st:maingame 112 0 ac05d54e
+{08000a000000}Guardando...
+No cierres el juego.
+
+@ st:regular 37 0 948abcf6
+No se pueden leer los
+datos. Cierra el juego
+y vuelve a intentarlo.
+
+@ st:regular 38 0 405da3fd
+No se pueden guardar los
+datos. Cierra el juego
+y vuelve a intentarlo.
+
+@ st:castle 195 0-1 548a5c50 free
+Pulsa {c2}{K:partner}{c0} para
+controlarme y llévame
+con las {c2}{K:movekeys}{c0}.
+Vuelve a pulsar {c2}{K:partner}{c0}
+para volver a ser tú.
+--pad
+Pulsa {c2}{PARTNER}{c0} para
+controlarme y llévame
+con el {c2}stick izquierdo{c0}.
+Vuelve a pulsar
+{c2}{PARTNER}{c0} para volver.
+
+@ st:castle 195 0-1 548a5c50 drawn
+{c2}Mantén {K:partner}{c0} y dirige
+con las {c2}{K:movekeys}{c0} para
+{c2}dibujar{c0} mi camino.
+Suelta y lo seguiré
+mientras tú te mueves.
+--pad
+{c2}Mantén {PARTNER}{c0} y
+dirige con el {c2}stick{c0}
+para {c2}dibujar{c0} mi camino.
+Suelta y lo seguiré
+mientras tú te mueves.
+
+@ st:castle 196 1 da95b708
+Cuando nos separemos,
+¡pulsa {c2}{K:partner}{c0} para
+ver dónde estoy!
+--pad
+Cuando nos separemos,
+¡pulsa {c2}{PARTNER}{c0} para
+ver dónde estoy!
+
+@ st:castle 197 1 086aedae
+{c2}Mantén {K:partner}{c0} y volveré
+a tu lado desde donde esté.
+--pad
+{c2}Mantén {PARTNER}{c0}
+y volveré a tu lado
+desde donde esté.
+
+@ st:dungeon 69 0 195ea4c3 free
+Para desplazarme, pulsa
+{c2}{K:partner}{c0} y llévame con
+las {c2}{K:movekeys}{c0}.
+--pad
+Para desplazarme, pulsa
+{c2}{PARTNER}{c0} y llévame
+con el {c2}stick izquierdo{c0}.
+
+@ st:dungeon 69 0 195ea4c3 drawn
+Para desplazarme, {c2}mantén
+{K:partner}{c0} y traza mi camino
+con las {c2}{K:movekeys}{c0}.
+--pad
+Para desplazarme, {c2}mantén
+{PARTNER}{c0} y traza
+mi camino con el {c2}stick{c0}.
+
+@ st:dungeon 69 1 d5876aff free
+Iré a donde tú
+me lleves.
+
+@ st:dungeon 70 1 746da970
+Cuando nos separemos,
+pulsa {c2}{K:partner}{c0} para
+encontrarme y guiarme.
+--pad
+Cuando nos separemos,
+pulsa {c2}{PARTNER}{c0} para
+encontrarme y guiarme.
+
+@ st:dungeon 71 1 36789a31
+Cuando tomemos caminos
+distintos, {c2}mantén {K:partner}{c0}
+e iré hacia ti.
+--pad
+Cuando tomemos caminos
+distintos, {c2}mantén
+{PARTNER}{c0} e iré a ti.
+
+@ st:castle 79 0 2c5cfcc3
+Para hacer un ataque
+giratorio, ¡pulsa {c2}{K:spin}{c0} o
+gira alrededor con el ratón!
+--pad
+Para hacer un ataque
+giratorio, ¡solo tienes
+que pulsar {c2}{Y}{c0}!
+
+@ st:village 155 1 dbf633bf
+Pulsa {c2}{K:spin}{c0} (o traza tres
+círculos a tu alrededor)
+para dar tres giros...
+--pad
+Pulsa {c2}{Y}{c0} para dar
+tres giros...
+
+@ st:maingame 78 3-4 b8be561a
+Se ejecuta igual que el
+{c1}ataque giratorio{c0}: pulsa
+{c2}{K:spin}{c0} (o traza rápidamente
+tres círculos seguidos)
+para realizarlo.
+--pad
+Se ejecuta pulsando {c2}{Y}{c0},
+igual que el {c1}ataque
+giratorio{c0}.
+
+@ st:dungeon 124 0 af8c5526
+¡Has conseguido el
+{c1}bumerán{c0}! Mantén {c2}{K:item}{c0} y
+dirígelo: seguirá tu trazo.
+--pad
+¡Has conseguido el
+{c1}bumerán{c0}! Mantén {c2}{RB}{c0} y
+dirígelo: seguirá tu trazo.
+
+@ st:train_extra 3 0 90eca483
+Esto es el {c1}silbato{c0}.
+Mantén {c2}{K:roll}{c0} para {c2}tirar{c0}
+de la cuerda y que suene.
+--pad
+Esto es el {c1}silbato{c0}.
+Mantén {c2}{B}{c0} para {c2}tirar{c0}
+de la cuerda y que suene.
+
+@ st:train_extra 5 0 066338c7
+Perfecto. Ahora, pulsa
+{c2}arriba{c0} para poner la
+palanca en {080500000000} y acelerar.
+
+@ st:train_extra 28 1 ed7740b9
+Pulsa {c2}arriba{c0} o {c2}abajo{c0}
+para controlar
+la velocidad.
+
+@ st:train_extra 28 2 ad2aee13
+Si la bajas a la posición
+{080500000100}, {c1}darás marcha
+atrás{c0}.
+
+@ st:village 328 5 5586d6f4
+Y para atrapar al conejo,
+pulsa {c2}{K:action}{c0} justo a
+tiempo y lanza la red.
+--pad
+Y para atrapar al conejo,
+pulsa {c2}{A}{c0} justo a
+tiempo y lanza la red.
+
+@ st:village 333 6 5586d6f4
+Y para atrapar al conejo,
+pulsa {c2}{K:action}{c0} justo a
+tiempo y lanza la red.
+--pad
+Y para atrapar al conejo,
+pulsa {c2}{A}{c0} justo a
+tiempo y lanza la red.
+
+@ st:dungeon 156 0 33b9de2c
+{080032000100}{c2}Pulsa {K:action}{c0} junto a un
+bloque para agarrarlo y
+luego avanza o retrocede
+para moverlo.
+--pad
+{080032000100}{c2}Pulsa {A}{c0} junto a un
+bloque para agarrarlo y
+mueve el stick para
+empujarlo o tirar de él.
+
+@ st:tower 100 1 0f9997d6
+{c2}Pulsa {K:action}{c0} junto a un
+{c3}ojo espectral{c0} y apareceré
+en su posición al instante.
+--pad
+{c2}Pulsa {A}{c0} junto a un
+{c3}ojo espectral{c0} y apareceré
+en su posición al instante.
+
+@ st:tower 34 1-2 65be983e
+¡{c2}Pulsa {K:action}{c0} junto a mi
+escudo para {c2}subirte{c0}!
+Para bajarte, llévame a
+un borde y {c2}pulsa {K:roll}{c0}.
+--pad
+¡{c2}Pulsa {A}{c0} junto a mi
+escudo para {c2}subirte{c0}!
+Para bajarte, llévame a
+un borde y {c2}pulsa {B}{c0}.
+
+@ st:dungeon 78 1 2747e8a4
+Para bajarte, llévame
+al borde y {c2}pulsa {K:roll}{c0}
+para saltar hacia allí.
+--pad
+Para bajarte, llévame
+al borde y {c2}pulsa {B}{c0}
+para saltar hacia allí.
+
+@ st:castle 193 2 167ab2c0 free
+Llévame de manera que
+yo no cruce su campo
+de visión.

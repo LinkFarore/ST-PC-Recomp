@@ -16,15 +16,24 @@ pauses. The pages:
   Display   layout, widescreen, fullscreen, 3D resolution, who draws the 3D,
             texture filter, frame rate, scaling, corner map and its size, texture
             packs, frame counter, two-screen scenes (fights and cutscenes the
-            DS shows across both screens: one view by default), V-sync
+            DS shows across both screens: one view by default), V-sync,
+            cutscene focus (the background blurs a little in cutscenes)
   Sound     volume, music, sound effects, mute, mute in the background, your
             microphone
   Controls  button prompts, stick dead zone, keyboard keys, controller buttons,
-            rumble (off until you turn it on: the controller shakes when Link or
+            train keys and train buttons (see The train), rumble (off until you turn it on: the controller shakes when Link or
             the train is hurt)
   Gameplay  text speed (Normal / Fast / Faster), Phantom Zelda (Free move /
-            Default move, see below)
-  Game      save states, save profiles, importing a save, quit
+            Default move, see below), item button (Hold / Toggle: with Toggle
+            one press starts aiming and the next one uses the item), aim speed
+            (Slow / Normal / Fast), dizziness (Off: no dizzy spell after many
+            rolls or spin attacks in a row)
+  Game      save states, save profiles, language (Automatic, English, French,
+            Spanish; Enter restarts the game in it), importing a save, report a
+            bug (saves a report file, opens its folder and the bug form on
+            GitHub), menu look (the game's own Options board, or plain), quit
+Long pages scroll: the scroll bar at the right shows where you are. Click a
+setting's left arrow to step it back, anywhere else on it to step it on.
 Changes apply at once and are saved in settings.ini. Enhancements (faster text,
 texture filters, a higher frame rate) are all off until you turn them on.
 
@@ -74,7 +83,9 @@ Pause (Start / Enter): Continue and Save and Quit get the gold ring too.
 
 In menus, on the file screens and for answers in conversations a gold ring shows
 what is selected: move it with the D-pad or stick, press the action button to
-choose, roll / B to go back (on answers: the last answer).
+choose, roll / B to go back (on answers: the last answer). An answer is only
+taken once the action button has been let go for a moment after the question
+shows, so pressing through a conversation doesn't pick one by accident.
 
 Name entry: type on the keyboard (Backspace deletes, Enter is OK), or move the ring
 over the keys with a controller.
@@ -140,6 +151,11 @@ way, mark waypoints first: the forks of the track are targets too (the action bu
 on a fork marks it, numbered; again unmarks it), spin attack on a station marks that
 station, and roll clears the marks. The route then runs through them in order.
 At the Goron Target Range the cannon's "Fire" marker skips the Goron faces.
+Settings > Controls > Train keys / Train buttons give each of these its own key
+or button (speed up, slow down, left, right, whistle, cannon, route); unset ones
+work as above. With a left-handed save (the game's own Options > Left Hand) the
+lever, cord and buttons are on the other side and the corner map moves right;
+the keys and buttons follow them.
 
 Shops
 -----

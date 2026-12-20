@@ -267,12 +267,17 @@ static void add_polygon(Vtx *in, int n) {
     int ext = full_viewport(g_viewport) ? g_list_ext[g_cur] : 0;
     g_clip_xw = 256 + 2 * ext;
     int m = n;
-    m = clip_plane(b1, m, b2, 2, 1); if (m < 3) { g_rej[2]++; return; }
-    m = clip_plane(b2, m, b1, 2, -1); if (m < 3) return;
-    m = clip_plane(b1, m, b2, 0, 1); if (m < 3) return;
-    m = clip_plane(b2, m, b1, 0, -1); if (m < 3) return;
-    m = clip_plane(b1, m, b2, 1, 1); if (m < 3) return;
-    m = clip_plane(b2, m, b1, 1, -1); if (m < 3) return;
+    /* (a polygon wholly outside the view is handed to gl3d.c, which keeps it while sun shadows are on: a thing just off
+     * the picture still casts its shadow into it; dropped, its shadow changed shape at the picture's edges as the camera
+     * moved, playtest 2026-12-19 in Castle Town. Nothing else sees it: the DS's own counts and lists are unchanged) */
+    #define OFFVIEW do { void gl3d_offview(const Vtx *in, int n, u32 attr, u32 tex, u32 pltt, int list); gl3d_offview(in, n, attr, g_tex_param, g_pltt_base, g_cur); } while (0)
+    m = clip_plane(b1, m, b2, 2, 1); if (m < 3) { g_rej[2]++; OFFVIEW; return; }
+    m = clip_plane(b2, m, b1, 2, -1); if (m < 3) { OFFVIEW; return; }
+    m = clip_plane(b1, m, b2, 0, 1); if (m < 3) { OFFVIEW; return; }
+    m = clip_plane(b2, m, b1, 0, -1); if (m < 3) { OFFVIEW; return; }
+    m = clip_plane(b1, m, b2, 1, 1); if (m < 3) { OFFVIEW; return; }
+    m = clip_plane(b2, m, b1, 1, -1); if (m < 3) { OFFVIEW; return; }
+    #undef OFFVIEW
     /* Vertex RAM (6144 entries) holds only what accepted polygons store: culled and
      * fully clipped polygons cost nothing, and an unclipped strip polygon following
      * another stored one of the same strip shares two vertices with it. */
@@ -563,6 +568,7 @@ static void exec_cmd(u8 cmd, const u32 *p) {
         g_render_param = g_swap_param;
         g_cur ^= 1;
         g_npolys[g_cur] = 0; g_nverts[g_cur] = 0;
+        { void gl3d_offview_begin(int list); gl3d_offview_begin(g_cur); }
         if (g_3d_union) g_clip_dirty = 1;   /* (the next list may be the other half) */
         g_list_ext[g_cur] = wide3d_ext();
         break;
@@ -1409,6 +1415,7 @@ static void render_frame(void) {
     int list = 1 - g_cur;
     int ext = g_list_ext[list];
     int n = g_npolys[list];
+    { void gl3d_offview_use(int list); gl3d_offview_use(list); }
     static const Poly *order[2 * MAX_POLYS];
     static const Poly *all[2 * MAX_POLYS];
     int na = 0;

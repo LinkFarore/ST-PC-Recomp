@@ -38,7 +38,8 @@ Hourglass port, which shares this runtime.
   The mouse still works as the stylus.
 - **The game's text speaks PC.** Pages that explain the stylus or microphone are rewritten for
   your keyboard, Xbox or PlayStation controller, following what you last pressed (rules in
-  `runtime/data/dialogue.txt`, applied to your own ROM's messages as they load).
+  `runtime/data/dialogue.txt`, applied to your own ROM's messages as they load), in English,
+  French and Spanish (Settings > Game > Language).
 - **Widescreen 3D**, high-resolution 3D on the graphics card, texture filters (Smooth, xBR,
   HQx), higher frame rates with in-between pictures (off by default), music and sound volume,
   rumble, rebindable keys and buttons, ten save-state slots (F5 / F8) that keep working across
@@ -119,8 +120,12 @@ is [docs/RUNTIME.md](docs/RUNTIME.md) and [docs/single-screen-design.md](docs/si
   same at its own edge).
 - In Malladus's last fight the picture is the DS's two views stacked (a close shot of him above,
   the arena below), as on the DS.
+- Only the North American versions (Rev 0 and Rev 1) are supported. European and Japanese
+  versions need a build made from that version's ROM (planned, once the port can build itself on
+  your own PC).
 - Every area and boss loads and plays in testing, but not every boss has been beaten and the game
-  hasn't been played from start to finish on this version yet. Reports are welcome.
+  hasn't been played from start to finish on this version yet. Reports are welcome: Settings >
+  Game > Report a bug fills in most of the form.
 
 ## Legal
 
