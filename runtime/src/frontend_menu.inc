@@ -17,7 +17,7 @@ static int hd_max(void) { return g_gl3d && gl3d_available() != 0 ? HD_SMAX : (HD
 int state_resume_available(void); int state_info(int k, char *buf, int n); const u32 *state_thumbnail(int k, int *w, int *h);
 
 extern int g_free_cam;
-extern int g_sea_cam_invert, g_sea_cam_speed, g_keep_chart, g_text_speed, g_hd_scale, g_sail_speed, g_tok_timer_hud, g_no_dizzy;
+extern int g_sea_cam_invert, g_sea_cam_speed, g_keep_chart, g_text_speed, g_hd_scale, g_sail_speed, g_tok_timer_hud, g_no_dizzy, g_text_speed_pick;
 static const char *k_text_speeds[] = {"Normal", "Fast", "Faster"};
 void single_set_minimap_hidden(int h);
 int single_minimap_hidden(void);
@@ -112,7 +112,7 @@ static void settings_apply(void) {
     g_free_cam = setting_int("free_camera", 0) ? 1 : 0;
     g_tok_timer_hud = setting_int("ocean_king_timer_hud", 0);
     g_no_dizzy = setting_int("no_dizziness", 0) != 0;
-    g_text_speed = clampi(setting_int("text_speed", 0), 0, 2);
+    g_text_speed_pick = clampi(setting_int("text_speed", 0), 0, 2);
     { extern int g_item_toggle, g_aim_speed; g_item_toggle = setting_int("item_button_toggle", 0) != 0; g_aim_speed = clampi(setting_int("aim_speed", 1), 0, 2); }
     { extern int g_zelda_drawn; g_zelda_drawn = setting_int("zelda_movement", 0) ? 1 : 0; }
     g_gl3d = setting_int("renderer_gpu", 1);
@@ -172,7 +172,7 @@ static void settings_store(void) {
     setting_set_int("free_camera", g_free_cam);
     setting_set_int("ocean_king_timer_hud", g_tok_timer_hud);
     setting_set_int("no_dizziness", g_no_dizzy);
-    setting_set_int("text_speed", g_text_speed);
+    setting_set_int("text_speed", g_text_speed_pick);
     { const char *language_setting_name(int); extern int g_language_boot;   /* (a choice not taken with Enter isn't kept) */
       setting_set("language", language_setting_name(g_lang_confirmed ? g_lang_pick : g_language_boot)); }
     { extern int g_dof; setting_set_int("cutscene_focus", g_dof); }
@@ -525,7 +525,7 @@ static void menu_rows(MenuView *v) {
         { extern int g_rumble; ROW(R_RUMBLE, "Rumble", ph ? "The controller shakes when Link is hurt and when the ship's cannon fires." : "The controller shakes when Link or the train is hurt.", 1, "%s", g_rumble ? "On" : "Off"); }
         break;
     case TAB_GAMEPLAY:
-        ROW(R_TEXTSPD, "Text speed", "How fast messages are written out. The action button still finishes a line at once.", 1, "%s", k_text_speeds[g_text_speed % 3]);
+        ROW(R_TEXTSPD, "Text speed", "How fast messages are written out. The action button still finishes a line at once.", 1, "%s", k_text_speeds[g_text_speed_pick % 3]);
         if (!ph) { extern int g_zelda_drawn;
             ROW(R_ZELDAMOVE, "Phantom Zelda", g_zelda_drawn ? "Default move: press the Zelda key, then steer to draw her path, as on the DS (or hold the key and steer). Let go of the stick and she walks it while you move Link." :
                 "Free move: a press of the Zelda key gives her the stick and another gives it back. For puzzles where both must move at once, use Default move.", 1, "%s", g_zelda_drawn ? "Default move" : "Free move");
@@ -722,7 +722,7 @@ static int menu_change(MenuView *v, int dir) {
         if (g_rumble) for (int i = 0; i < MAX_PADS; i++) if (g_pads[i]) SDL_GameControllerRumble(g_pads[i], 0x8000, 0x8000, 200);   /* a taste */
         break; }
 
-    case R_TEXTSPD: g_text_speed = (g_text_speed + step + 3) % 3; break;
+    case R_TEXTSPD: g_text_speed_pick = (g_text_speed_pick + step + 3) % 3; break;
     case R_ITEMHOLD: { extern int g_item_toggle; g_item_toggle ^= 1; break; }
     case R_AIMSPD: { extern int g_aim_speed; g_aim_speed = (g_aim_speed + step + 3) % 3; break; }
     case R_PORT: g_keep_chart ^= 1; break;

@@ -42,8 +42,9 @@ void settings_load(void) {
     extern int g_control;
     if (g_loaded) return;
     g_loaded = 1;
-    if (g_control) return;
-    snprintf(g_path, sizeof g_path, "%ssettings.ini", exe_dir());
+    if (g_control && !getenv("PH_CONTROL_SETTINGS")) return;   /* (tests: PH_CONTROL_SETTINGS=FILE reads a player's settings, read only) */
+    if (g_control) snprintf(g_path, sizeof g_path, "%s", getenv("PH_CONTROL_SETTINGS"));
+    else snprintf(g_path, sizeof g_path, "%ssettings.ini", exe_dir());
     FILE *f = fopen(g_path, "r");
     if (!f) return;
     char line[700];

@@ -1,7 +1,7 @@
 /* Starting without arguments (double-clicking the program): find the ROM and the
  * BIOS files, remember them in settings.ini, and start as run.bat used to.
  *
- * Looked for, in order: the paths in settings.ini; then next to the program, the
+ * Looked for, in order: what a launcher handed over (--game= / RECOMP_GAME, below); the paths in settings.ini; then next to the program, the
  * folder above it, and a BIOS folder in either (a .nds whose header says Phantom
  * Hourglass USA, bios7.bin, bios9.bin); then a file picker asks (Linux: zenity or kdialog, if installed). */
 #ifdef _WIN32
@@ -208,14 +208,33 @@ int launcher_pick_save(char *out, size_t n) {
 #endif
 }
 
+/* A file handed over by whoever started the program: `--game=PATH` as the only argument (for scripts and shortcuts:
+ * main.c reads two or more arguments as "rom bios7 ..."), or the variables RECOMP_GAME / RECOMP_BIOS7 / RECOMP_BIOS9
+ * (RecompLauncher sets them from the files the player picked: start.env in recomplauncher.json). NULL if none. (A
+ * value the launcher left unfilled, "{input:...}", is no file.) */
+static const char *handed(const char *flag, const char *env) {
+    extern int g_saved_argc; extern char **g_saved_argv;
+    size_t fl = flag ? strlen(flag) : 0;
+    for (int i = 1; flag && i < g_saved_argc && g_saved_argv; i++)
+        if (g_saved_argv[i] && !strncmp(g_saved_argv[i], flag, fl) && g_saved_argv[i][fl]) return g_saved_argv[i] + fl;
+    const char *v = getenv(env);
+    return v && *v && !strstr(v, "{input:") ? v : NULL;
+}
+
 /* fills rom / bios7 / bios9 / save; 0 if the player gave up */
 int launcher_find(char *rom, char *b7, char *b9, char *save, size_t n) {
     settings_load();
     const char *r = setting_get("rom", ""), *s7 = setting_get("bios7", ""), *s9 = setting_get("bios9", "");
-    int ok_r = *r && is_ph_rom(r), ok7 = *s7 && file_size(s7) == 16384, ok9 = *s9 && file_size(s9) == 4096;
-    if (ok_r) snprintf(rom, n, "%s", r); else ok_r = find_rom(rom, n);
-    if (ok7) snprintf(b7, n, "%s", s7); else ok7 = find_named("bios7.bin", 16384, b7, n);
-    if (ok9) snprintf(b9, n, "%s", s9); else ok9 = find_named("bios9.bin", 4096, b9, n);
+    const char *hr = handed("--game=", "RECOMP_GAME"), *h7 = handed(NULL, "RECOMP_BIOS7"), *h9 = handed(NULL, "RECOMP_BIOS9");
+    /* what was handed over first (a wrong game file is said, then the usual places are tried); then settings.ini,
+     * the folders near the program, and last the file pickers */
+    int ok_r = 0, ok7 = 0, ok9 = 0;
+    if (hr) { if (is_ph_rom(hr)) { snprintf(rom, n, "%s", hr); ok_r = 1; } else say(wrong_rom_text(hr)); }
+    if (h7 && file_size(h7) == 16384) { snprintf(b7, n, "%s", h7); ok7 = 1; }
+    if (h9 && file_size(h9) == 4096) { snprintf(b9, n, "%s", h9); ok9 = 1; }
+    if (!ok_r) { if (*r && is_ph_rom(r)) { snprintf(rom, n, "%s", r); ok_r = 1; } else ok_r = find_rom(rom, n); }
+    if (!ok7) { if (*s7 && file_size(s7) == 16384) { snprintf(b7, n, "%s", s7); ok7 = 1; } else ok7 = find_named("bios7.bin", 16384, b7, n); }
+    if (!ok9) { if (*s9 && file_size(s9) == 4096) { snprintf(b9, n, "%s", s9); ok9 = 1; } else ok9 = find_named("bios9.bin", 4096, b9, n); }
     if (!ok_r || !ok7 || !ok9) {
         char msg[1600], other[700] = "";
         if (!ok_r && g_other_rev_v >= 0)   /* the right game, but not the revision this build plays */

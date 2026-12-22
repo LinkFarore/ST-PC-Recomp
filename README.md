@@ -84,7 +84,7 @@ The translated code is made from your ROM, so it is built on your computer:
 - **Windows:** double-click `BUILD-WINDOWS.bat`. It downloads the tools it needs into
   `C:\STBuild` (nothing is installed), checks your ROM, translates and compiles
   `dist\st-native-win\`.
-- **Linux:** `./BUILD-LINUX.sh` (asks before installing missing packages); the program ends up
+- **Linux:** `bash BUILD-LINUX.sh` (asks before installing missing packages); the program ends up
   in `dist/st-native-linux/`.
 
 Details, and what is downloaded: [docs/BUILDING.md](docs/BUILDING.md). For development builds

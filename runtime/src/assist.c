@@ -387,6 +387,8 @@ static int map_verb(int type) {
                                                               * game): pressed, it opens the drawing panel (touch mode 54) */
     case 2: case 3: case 14: case 53: return V_LIFT;         /* rock, pots, barrel (type 1 is grass: cut, not lifted) */
     case 10: return V_OPEN;                                  /* treasure chest */
+    case 90: return V_OPEN;                                  /* a big chest (a dungeon's item: the Temple of Courage's bow;
+                                                              * state 3 while closed, as type 91's) */
     case 91: return V_OPEN;                                  /* the big chest a boss leaves (Heart Container): state 3
                                                               * while closed, 8 once opened */
     case 115: return V_READ;                                 /* a book open on a desk (houses: always beside its desk,
@@ -425,7 +427,8 @@ static void steer_dir(float *dx, float *dz) {
 }
 static float cand_score(const Cand *c, float px, float pz, float dx, float dz) {
     float ox = c->x - px, oz = c->z - pz, d = sqrtf(ox * ox + oz * oz);
-    if (d > verb_reach(c->verb)) return -1;
+    if (d > verb_reach(c->verb) + ((c->mt == 90 || c->mt == 91) ? 1.0f : 0.0f)) return -1;   /* (a big chest is 2 wide: Link
+                                                                                          * standing at it is ~2 from its middle) */
     float cosang = d > 0.01f ? (ox * dx + oz * dz) / d : 1;
     if (cosang < 0.25f && d > 0.9f) return -1;   /* behind / beside (unless touching) */
     float s = d * (1.7f - cosang);
@@ -476,7 +479,7 @@ static void choose_target(void) {
                                                                                   0 once picked, back to 2 some 8 s later): a tap
                                                                                   on it picks the bomb, as on the DS (issue 5: Action
                                                                                   swung the sword beside the Isle of Gust's flowers) */
-            if (mt == 91 && rd32(o + 8) != 3) v = V_NONE;                     /* (still rising, or opened) */
+            if ((mt == 91 || mt == 90) && rd32(o + 8) != 3) v = V_NONE;      /* (still rising, or opened) */
             if (mt == 10 && rd32(o + 8) == 8) v = V_NONE;                     /* a chest already opened (state 8; 3 while closed):
                                                                                   "Open" stayed over Molida's hideaway chest */
             if (!v) continue;
@@ -1306,6 +1309,208 @@ static void shipyard_targets(void) {
 int assist_yard_list(void) { return g_yard_list; }
 static int yard_row_of(int tg) { for (int r = 0; r < 3; r++) if (g_yard_row_tg[r] == tg && tg >= 0) return r; return -1; }
 
+/* ------------------------------------------------------------- the shipyard board
+ * Customize as one board (single.c shipboard.inc; the playtest chose mockup C, 2026-12-20): the ship in the middle,
+ * the eight kinds of part round it with the part each has on, and the chosen kind's parts in a drawer under it. The
+ * game's own screen stays underneath and the port works it with taps, so trying on and attaching are the game's.
+ * What the game's screen is doing is read from its object (in ov002's heap, found by its block: NNS expanded heap,
+ * "UD" + size 0x1EC; USA): +0x20C the screen's step (ov009 Thumb functions: 02116fc8 the kinds, 021173fc a kind's
+ * list, others between), +0x214 the kind open (its place on the DS panel: prow, anchor, hull, cannon / handrail,
+ * bridge, chimney, wheel; -1 none), +0x218 the part tried on, +0x21C.. the parts on the list's three lines (ShipType;
+ * -1 none). Found by diffing RAM while scrolling and choosing (scratchpad yd/ramdiff.py). The DS panel: kind icons
+ * 34 x 34 at x 44 / 92 / 140 / 188, y 64 / 108; the list's lines at y 77 / 103 / 129 (x 57..208); its arrows (232, 55)
+ * and (232, 146); the blue back (17, 153), the red back (14, 178), Attach (77, 177). Attaching puts the part on at
+ * once and the game goes back to the kinds by itself (~50 frames); the blue back puts a part tried on back. */
+#define SB_KINDS_FN 0x02116FC9u
+#define SB_LIST_FN  0x021173FDu
+int g_yard_board;
+static const u8 k_sb_panel[8] = {1, 0, 2, 3, 4, 7, 6, 5};   /* ShipPart -> its place on the DS panel */
+static struct { u32 obj; int on, kind, cur, goal, attach, leave, revert, open, click, page, gkind; u64 tap_at, page_at; } g_sb;
+static int sb_obj_ok(u32 o) {
+    if (!in_ram(o - 0x10) || !in_ram(o + 0x230)) return 0;
+    if ((rd32(o - 0x10) & 0xFFFF) != 0x5544 || rd32(o - 0xC) != 0x1EC) return 0;
+    s32 k = (s32)rd32(o + 0x214), c = (s32)rd32(o + 0x218);
+    return k >= -1 && k < 8 && c >= 0 && c < 9;
+}
+static u32 sb_obj(void) {
+    if (g_sb.obj && sb_obj_ok(g_sb.obj)) return g_sb.obj;
+    g_sb.obj = 0;
+    for (u32 a = 0x020F7100u; a < 0x02100120u; a += 4)   /* (ov002's .bss, which holds the screen's heap) */
+        if ((rd32(a) & 0xFFFF) == 0x5544 && rd32(a + 4) == 0x1EC && sb_obj_ok(a + 0x10)) { g_sb.obj = a + 0x10; break; }
+    return g_sb.obj;
+}
+static int sb_count(int k, int t) { u32 im = rd32(0x027E0FB4); return in_ram(im) ? (s8)rd8(im + 0x48 + k * 9 + t) : 0; }
+static int sb_equipped(int k) { u32 im = rd32(0x027E0FB4); int t = in_ram(im) ? (int)rd32(im + 0x28 + k * 4) : 0; return t < 0 || t > 8 ? 0 : t; }
+static int sb_where(void) {
+    if (!g_game_ph || game_ui_mode() != 21 || gs_course_is("sea")) return 0;
+    return sb_obj() != 0;
+}
+/* the game's words: a part's name (system.bmg), its description and a kind's name (collect.bmg), in the game's
+ * language; plain text, the message's codes left out */
+static int sb_bmg(const char *file, int msg, char *out, int max) {
+    extern int language_ds(void); int l = language_ds();
+    char path[64]; snprintf(path, sizeof path, "%s/Message/%s.bmg", l == 2 ? "French" : l == 5 ? "Spanish" : "English", file);
+    const u8 *romfs_file(const char *path, u32 *size);
+    u32 n = 0; const u8 *d = romfs_file(path, &n);
+    if (!d && l != 1) { snprintf(path, sizeof path, "English/Message/%s.bmg", file); d = romfs_file(path, &n); }
+    out[0] = 0;
+    if (!d || n < 0x30 || memcmp(d, "MESGbmg1", 8)) return -1;
+#define L16(o) ((o) + 2 <= n ? (u32)(d[o] | d[(o) + 1] << 8) : 0u)
+#define L32(o) (L16(o) | L16((o) + 2) << 16)
+    u32 so = 0x20, inf = 0, dat = 0;
+    for (int i = 0; i < 8 && so + 8 <= n; i++) {
+        u32 mg = L32(so), sz = L32(so + 4);
+        if (mg == 0x31464E49u) inf = so;
+        if (mg == 0x31544144u) dat = so + 8;
+        if (sz < 8) break;
+        so += sz;
+    }
+    if (!inf || !dat) return -1;
+    u32 cnt = L16(inf + 8), esz = L16(inf + 10);
+    if (msg < 0 || (u32)msg >= cnt || esz < 4) return -1;
+    u32 p = dat + (L32(inf + 0x10 + (u32)msg * esz) & ~1u);
+    int k = 0;
+    for (int guard = 0; guard < 600 && p + 2 <= n && k < max - 4; guard++) {
+        u32 ch = L16(p); p += 2;
+        if (!ch) break;
+        if (ch == 0x1A) { u32 sz = p < n ? d[p] : 0; p += sz > 2 ? sz - 2 : 0; continue; }   /* (a code: colours, waits) */
+        if (ch < 0x80) out[k++] = (char)ch;
+        else if (ch < 0x800) { out[k++] = (char)(0xC0 | ch >> 6); out[k++] = (char)(0x80 | (ch & 63)); }
+        else { out[k++] = (char)(0xE0 | ch >> 12); out[k++] = (char)(0x80 | ((ch >> 6) & 63)); out[k++] = (char)(0x80 | (ch & 63)); }
+    }
+    out[k] = 0;
+#undef L16
+#undef L32
+    return k;
+}
+const char *assist_yard_text(int what, int kind, int type) {
+    static const u8 k_name[8] = {32, 69, 60, 23, 50, 14, 5, 41}, k_desc[8] = {46, 113, 104, 37, 64, 18, 9, 55};
+    static char cache[3][8][9][160]; static u8 have[3][8][9];
+    if (what < 0 || what > 2 || kind < 0 || kind > 7) return "";
+    if (what == 2) type = 0;
+    if (type < 0 || type > 8) return "";
+    if (!have[what][kind][type]) {
+        char *o = cache[what][kind][type];
+        if (what == 0) sb_bmg("system", k_name[kind] + type, o, 160);
+        else if (what == 1) sb_bmg("collect", k_desc[kind] + type, o, 160);
+        else sb_bmg("collect", 27 + kind, o, 160);
+        have[what][kind][type] = 1;
+    }
+    return cache[what][kind][type];
+}
+static int sb_first_owned(int k, int from, int d) {   /* the next part held from `from` the way d goes (from itself if d 0) */
+    for (int t = from; t >= 0 && t < 9; t += d ? d : 1) if (sb_count(k, t) > 0) return t;
+    return -1;
+}
+static int sb_held(int k) { return sb_first_owned(k, 0, 1) >= 0; }   /* (early on there is no cannon: the DS shows its tile empty) */
+int assist_yard_view(YardView *v) {
+    memset(v, 0, sizeof *v);
+    if (!sb_where()) { g_sb.on = 0; return 0; }
+    u32 o = g_sb.obj;
+    if (!g_sb.on) {   /* (just opened: the anchor first, pointing at the one attached; the ship shown whole) */
+        u32 keep = g_sb.obj; memset(&g_sb, 0, sizeof g_sb); g_sb.obj = keep;
+        g_sb.on = 1; g_sb.kind = 0; g_sb.goal = -1;
+        for (int k = 0; k < 8 && !sb_held(g_sb.kind); k++) g_sb.kind = k;
+        g_sb.cur = sb_equipped(g_sb.kind);
+    }
+    u32 fn = rd32(o + 0x20C);
+    int page = fn == SB_KINDS_FN ? 0 : fn == SB_LIST_FN ? 1 : 2;
+    if (page != g_sb.page) { g_sb.page = page; g_sb.page_at = g_frames; }
+    g_sb.gkind = (s32)rd32(o + 0x214);
+    v->page = page; v->kind = g_sb.kind; v->cur = g_sb.cur;
+    v->tried = page == 1 && g_sb.gkind == k_sb_panel[g_sb.kind] ? (int)rd32(o + 0x218) : -1;
+    for (int k = 0; k < 8; k++) { v->equipped[k] = sb_equipped(k); for (int t = 0; t < 9; t++) v->count[k][t] = (signed char)sb_count(k, t); }
+    if (v->tried == v->equipped[v->kind]) v->tried = -1;
+    v->busy = g_sb.goal >= 0 || g_sb.attach || g_sb.leave || g_sb.revert;
+    return 1;
+}
+void assist_yard_click(int what) { g_sb.click = what + 1; }
+static void sb_kind(int k) {
+    if (k < 0 || k > 7 || !sb_held(k)) return;
+    if (k != g_sb.kind) { g_sb.kind = k; g_sb.cur = sb_equipped(k); g_sb.goal = -1; g_sb.attach = 0; }
+    g_sb.open = 1;   /* (the game's list for it: the ship's camera turns to that part) */
+}
+/* the board's turn of a frame (from assist_apply_inner while the board is on screen): keys and clicks become the
+ * board's choices, and the choices taps on the game's screen, one at a time as the game takes them */
+static void sb_step(const AssistInput *in, const AssistInput *pv, u16 dn) {
+    YardView v; if (!assist_yard_view(&v)) return;
+    int act = in->action && !pv->action, back = in->roll && !pv->roll;
+    int dx = 0, dy = 0;
+    {   static int sdir; static u64 since;
+        int s = in->walk_x > 0.6f ? 1 : in->walk_x < -0.6f ? 2 : in->walk_y > 0.6f ? 3 : in->walk_y < -0.6f ? 4 : 0;
+        int rep = s && s == sdir && g_frames - since > 18 && (g_frames - since) % 6 == 0;
+        if ((s && s != sdir) || rep) { dx = s == 1 ? 1 : s == 2 ? -1 : 0; dy = s == 3 ? 1 : s == 4 ? -1 : 0; }
+        if (s != sdir) since = g_frames;
+        sdir = s;
+        if (dn & 0x10) dx = 1; if (dn & 0x20) dx = -1; if (dn & 0x40) dy = -1; if (dn & 0x80) dy = 1;
+    }
+    /* (the board's order of kinds: down the left column, then down the right) */
+    static const u8 k_slot[8] = {0, 1, 2, 3, 4, 7, 6, 5};
+    int slot = 0; for (int i = 0; i < 8; i++) if (k_slot[i] == g_sb.kind) slot = i;
+    int pk = (dn & 0x200) ? -1 : ((dn & 0x100) || (in->item && !pv->item)) ? 1 : 0;   /* (DS L / R, the item button) */
+    int click = g_sb.click - 1; g_sb.click = 0;
+    if (click >= 0 && click <= 7) sb_kind(click);
+    else if (click >= 10 && click <= 18) {
+        int t = click - 10;
+        if (t == g_sb.cur) act = 1; else { g_sb.cur = t; act = 1; }
+    }
+    else if (click == 20) act = 1;
+    else if (click == 21) back = 1;
+    if (dy || pk) {   /* (the next kind with a part held: none is skipped) */
+        int d = dy ? dy : pk, s2 = slot;
+        for (int i = 0; i < 7; i++) { s2 = (s2 + d + 8) & 7; if (sb_held(k_slot[s2])) { sb_kind(k_slot[s2]); break; } }
+    }
+    if (dx) { int t = sb_first_owned(g_sb.kind, g_sb.cur + dx, dx); if (t >= 0) g_sb.cur = t; }
+    int eq = v.equipped[g_sb.kind], tried = v.tried >= 0 ? v.tried : eq;
+    if (act) {
+        if (g_sb.cur != tried) { g_sb.goal = g_sb.cur; g_sb.attach = 0; }   /* try it on */
+        else if (g_sb.cur != eq) g_sb.attach = 1;                         /* tried on: attach it */
+        g_sb.leave = 0;
+    }
+    if (back) {
+        script_clear(); g_sb.goal = -1; g_sb.attach = 0; g_sb.open = 0;
+        if (v.page == 1 && v.tried >= 0) g_sb.revert = 1;   /* a part tried on: put it back */
+        else g_sb.leave = 1;
+    }
+    /* the taps, one at a time once the game has taken the last */
+    if (g_nscript || g_frames - g_sb.tap_at < 12) return;
+    int stable = (int)(g_frames - g_sb.page_at);
+    int want = g_sb.kind, gk = g_sb.gkind, here = v.page == 1 && gk == k_sb_panel[want];
+    if (g_sb.revert || g_sb.leave) {
+        if (v.page == 1 && stable >= 20) { tap(17, 153); g_sb.tap_at = g_frames; g_sb.revert = 0; return; }   /* the blue back */
+        if (g_sb.revert) { if (v.page == 0) g_sb.revert = 0; return; }
+        if (v.page == 0 && stable >= 20) { tap(14, 178); g_sb.tap_at = g_frames; g_sb.leave = 0; }   /* the red back: out */
+        return;
+    }
+    if (!(g_sb.open || g_sb.goal >= 0 || g_sb.attach)) return;
+    if (v.page == 1 && !here && stable >= 20) { tap(17, 153); g_sb.tap_at = g_frames; return; }   /* (another kind's list) */
+    if (v.page == 0 && stable >= 20) {
+        int p = k_sb_panel[want];
+        tap((p & 3) * 48 + 61, p < 4 ? 81 : 125); g_sb.tap_at = g_frames; return;
+    }
+    if (!here || stable < 30) return;
+    g_sb.open = 0;
+    u32 o = g_sb.obj;
+    if (g_sb.goal >= 0) {
+        int chosen = (int)rd32(o + 0x218);
+        if (chosen == g_sb.goal) { g_sb.goal = -1; return; }
+        int lo = 99, hi = -1;
+        for (int r = 0; r < 3; r++) {
+            int t = (s32)rd32(o + 0x21C + 4 * r);
+            if (t < 0 || t > 8) continue;
+            if (t == g_sb.goal) { tap(130, 87 + 26 * r); g_sb.tap_at = g_frames; return; }
+            if (t < lo) lo = t; if (t > hi) hi = t;
+        }
+        if (hi < 0) return;
+        tap(232, g_sb.goal < lo ? 55 : 146); g_sb.tap_at = g_frames;   /* (a line a tap) */
+        return;
+    }
+    if (g_sb.attach) {
+        if ((int)rd32(o + 0x218) == g_sb.cur && g_sb.cur != v.equipped[want]) { tap(77, 177); g_sb.tap_at = g_frames; }
+        g_sb.attach = 0;
+    }
+}
+
 /* View Ship (touch-screen mode 31: the shipyard's, the Collection's): the ship turns
  * as the stylus drags across it, + and - at the side zoom. Here the stick drags (a
  * held touch that walks with it, lifted and put back in the middle before it
@@ -2087,12 +2292,15 @@ static struct { int on, frames, away, pull, leave, seen; float ax, ay, px, py; }
 /* A pull handle (map object 71), once Link holds it, shows an arrow button on the touch screen (a 32 x 32 frame of
  * tile 297, palette 10, priority 3, round the arrow, tile 293); each touch on it pulls the handle further out (held,
  * it keeps pulling) and the door it works opens. The port held the pen on the handle instead, so Link stood holding
- * it and nothing happened, with a Phantom on the way (reported, ToOK B2). Its middle, or 0. */
+ * it and nothing happened, with a Phantom on the way (reported, ToOK B2). A handle on a block's side (the Temple of
+ * Courage) gets a sideways frame of other tiles (287 / 289 / 303, same palette and priority; the arrow 293 in palette
+ * 8, pointing the way to pull): the frame's tiles are taken as a range. Its middle, or 0. */
 static int pull_arrow(float *x, float *y) {
     int e = gpu_a_on_top() ? 1 : 0, n = 0, x0 = 999, y0 = 999, x1 = -999, y1 = -999;
     for (int i = 0; i < 128; i++) {
         const u8 *o = &g_oam[(e ? 0x400 : 0) + i * 8];
-        if ((o[1] & 3) == 2 || (((o[4] | o[5] << 8) & 0x3FF) != 297) || ((o[5] >> 4) != 10)) continue;
+        int t = (o[4] | o[5] << 8) & 0x3FF;
+        if ((o[1] & 3) == 2 || t < 286 || t > 304 || t == 293 || ((o[5] >> 4) != 10) || ((o[5] >> 2) & 3) != 3) continue;
         int sx = (o[2] | o[3] << 8) & 0x1FF, sy = o[0];
         if (sx >= 256) sx -= 512;
         if (sy >= 192) sy -= 256;
@@ -2123,15 +2331,19 @@ static void grab_start(float x, float y) {
  * The equipped item: ItemManager (*027E0FB4) +0 (2 boomerang, 3 shovel, 4 bombs,
  * 5 bow, 6 hook, 7 bombchus, 8 hammer). */
 #define G_ITEM_MGR 0x027E0FB4u
-static struct { int on, frames, path, down, item, flat, go; float x, z, y, sx, sy; } g_aim;
+static struct { int on, frames, path, down, item, flat, go, seen; float x, z, y, sx, sy, rx, ry; } g_aim;
 static int equipped_item(void) { u32 m = rd32(G_ITEM_MGR); return in_ram(m) ? (int)rd32(m) : -1; }
 int assist_range_sight(float *x, float *y);
 int assist_st_aim(float *x, float *y, int *path);
 int assist_aim(float *x, float *y, int *path) { if (!g_game_ph) return assist_st_aim(x, y, path);
     if (assist_range_sight(x, y)) { *path = 0; return 1; }
-    if (!g_aim.on || g_aim.frames < 12) return 0;
+    if (!g_aim.on || g_aim.frames < (g_aim.item == 5 ? 1 : 12)) return 0;
     if (g_aim.flat) { *x = g_aim.sx; *y = g_aim.sy; *path = 1; return 1; }
-    if (!project(g_aim.x, g_aim.y, g_aim.z, x, y)) return 0;
+    /* where the input saw it: in a fight drawn on both screens (Crayk's) the camera holds the other screen's view
+     * by the time the picture is put together on every other frame, so a reticle projected then was a second one,
+     * further off, flickering (playtest 2026-12-21) */
+    if (!g_aim.seen) return 0;
+    *x = g_aim.rx; *y = g_aim.ry;
     *path = g_aim.path;
     return 1;
 }
@@ -2313,9 +2525,24 @@ void f_ov000_02087040_orig(Cpu *c);
  * turned out to the wide picture's edges (tan of the half angle times its width / 256); top
  * and bottom stay. PH_NOWIDECULL=1 leaves the DS's. */
 void f_ov000_02087070_orig(Cpu *c);
+/* Link's shout for the shout key (playtest: shouting at a Pols Voice worked, but nothing said the press did something).
+ * The spin attack's cry is sound 0x115, which the sword's code (ov005 02105ac4) plays through ov000 020d7ac0 (r0 the sound
+ * object 020EEC3C, r1 the sound, r2 a position: Link's). Played from the game's own context, the camera hook below,
+ * within a few frames of the press, so a press in a menu or a pause is dropped rather than heard later. */
+static u64 g_shout_at;   /* the frame a shout was asked for, 0 none */
+static void shout_frame(Cpu *c) {
+    if (!g_shout_at) return;
+    u64 at = g_shout_at; g_shout_at = 0;
+    if (g_frames - at > 3 || !g_game_ph) return;
+    u32 save[16]; memcpy(save, c->r, sizeof save);
+    c->r[13] = (c->r[13] - 0x100) & ~7u; c->r[0] = 0x020EEC3Cu; c->r[1] = 0x115; c->r[2] = G_PLAYER_POS;
+    rt_call(c, 0x020D7AC0u);
+    memcpy(c->r, save, sizeof save);
+}
 void hle_camera_planes(Cpu *c) {   /* (ov000 02087070, the camera's vfunc +0x20, run right after its update: recomp/hle.txt) */
     u32 cam = c->r[0];
     f_ov000_02087070_orig(c);
+    shout_frame(c);
     static int off = -1; if (off < 0) off = getenv("PH_NOWIDECULL") != NULL;
     int wide3d_ext(void); int ext = wide3d_ext();
     if (off || !g_game_ph || ext <= 0 || !in_ram(cam)) return;
@@ -2328,10 +2555,44 @@ void hle_camera_planes(Cpu *c) {   /* (ov000 02087070, the camera's vfunc +0x20,
         wr32(a, (u32)(s32)lroundf(nx > 0 ? cs : -cs)); wr32(a + 8, (u32)(s32)lroundf(-t * cs));
     }
 }
+/* The bow's aim (playtest, 2026-12-20: "the camera to follow the targeting reticle so it makes it easier to aim"): while
+ * the bow is drawn, the camera (its position and look-at point) slides toward the reticle, eased, so the reticle can go
+ * past where the screen ended; after the shot it stays until the arrow is away (the tap was aimed through this camera),
+ * then eases back. The shift goes on in the camera's update (hle_camera_update) and comes off at the next frame's start. */
+static float g_pan_x, g_pan_z, g_pan_tx, g_pan_tz;   /* the offset now and the one it eases to (world units) */
+static int g_pan_hold;                               /* frames the offset stays put after the shot */
+static u32 g_pan_cam; static s32 g_pan_dx, g_pan_dz;   /* the shift left on the camera this frame (q12) */
+static void aim_pan_shift(u32 cam, s32 dx, s32 dz) {
+    wr32(cam + 0x260, rd32(cam + 0x260) + (u32)dx); wr32(cam + 0x268, rd32(cam + 0x268) + (u32)dz);
+    wr32(cam + 0x26C, rd32(cam + 0x26C) + (u32)dx); wr32(cam + 0x274, rd32(cam + 0x274) + (u32)dz);
+}
+static u32 g_pan_left[4];   /* the four values as the update left them */
+static void aim_pan_undo(void) {   /* at the frame's start, before the camera's controller: it eases from where the camera
+                                    * was, so a shift left on was added again every frame and the view ran off (a value
+                                    * something else has written since is left as it is) */
+    static const u16 F[4] = {0x260, 0x268, 0x26C, 0x274};
+    if (g_pan_cam && in_ram(g_pan_cam))
+        for (int i = 0; i < 4; i++)
+            if (rd32(g_pan_cam + F[i]) == g_pan_left[i]) wr32(g_pan_cam + F[i], g_pan_left[i] - (u32)(i & 1 ? g_pan_dz : g_pan_dx));
+    g_pan_cam = 0; g_pan_dx = g_pan_dz = 0;
+}
+static void free_cam_apply(u32 cam);
 void hle_camera_update(Cpu *c) {
     u32 cam = c->r[0];
+    /* the camera's position and look-at moved before its update builds the view from them, and left on for the frame
+     * (the game's drawing reads them again: shifted for the update alone, the map moved and the actors did not) */
+    aim_pan_undo();   /* (a second update in a frame, after a shot: whatever wrote the camera between them wrote it unshifted) */
+    if (in_ram(cam) && cam == camera() && (fabsf(g_pan_x) >= 0.003f || fabsf(g_pan_z) >= 0.003f)) {
+        g_pan_cam = cam; g_pan_dx = (s32)lroundf(g_pan_x * 4096.0f); g_pan_dz = (s32)lroundf(g_pan_z * 4096.0f);
+        aim_pan_shift(cam, g_pan_dx, g_pan_dz);
+    }
     f_ov000_02087040_orig(c);
-    if (g_fc_w < 0.002f || !in_ram(cam) || cam != camera()) return;
+    if (!in_ram(cam) || cam != camera()) return;
+    free_cam_apply(cam);
+    if (cam == g_pan_cam) { static const u16 F[4] = {0x260, 0x268, 0x26C, 0x274}; for (int i = 0; i < 4; i++) g_pan_left[i] = rd32(cam + F[i]); }
+}
+static void free_cam_apply(u32 cam) {
+    if (g_fc_w < 0.002f) return;
     /* only the controller that ran in play (a scene that hands the camera to another,
      * a cutscene's, is left as the game frames it) */
     if (g_fc_ctrl >= 0 && rd32(cam + 0x160) != (u32)g_fc_ctrl) return;
@@ -3139,6 +3400,7 @@ static void icons_frame(void) {
             IconHit *t = &g_icon_hits[g_icon_nhits++];
             t->engine = e; t->obj = i; t->x = x + x0; t->y = y + y0; t->w = tw; t->h = th; t->pose = (int)k;
             t->model = k_icon_poses[k].model; t->yaw = k_icon_poses[k].yaw; t->pitch = k_icon_poses[k].pitch; t->roll = k_icon_poses[k].roll; t->fit = k_icon_poses[k].fit;
+            memcpy(t->attr, o, 6);
             g_obj_hide[e][i >> 5] |= 1u << (i & 31);
             break;
         }
@@ -3157,11 +3419,50 @@ static void icons_frame(void) {
             if (x + x1 <= t->x || x + x0 >= t->x + t->w || y + y1 <= t->y || y + y0 >= t->y + t->h) continue;
             if (i > t->obj) continue;   /* (a later sprite is drawn under it on the DS: the slot behind it) */
             IconHit *v = &g_icon_over[g_icon_nover++];
-            memset(v, 0, sizeof *v); v->engine = e; v->obj = i; v->x = x; v->y = y;
+            memset(v, 0, sizeof *v); v->engine = e; v->obj = i; v->x = x; v->y = y; memcpy(v->attr, o, 6);
             g_obj_hide[e][i >> 5] |= 1u << (i & 31);
             break;
         }
     }
+}
+
+/* Right before the screens are drawn (frontend_headless.c): the sprites found above were found in the last frame's
+ * sprite table, and the game may have rearranged it since (a message's arrow blinking on or off moves the sprites
+ * after it to other slots). A slot whose sprite changed is shown again, and the item's sprite is looked for in the
+ * other slots by its words; drawn by the old slots, a piece of the message box was hidden and the box's white text
+ * sprite drawn over the item button as its count (playtest videos, 2026-12-20). */
+/* (in two steps, the second after both lists: every moved or gone sprite's old slot shown, then every sprite hidden where
+ * it is now. Done one by one, a sprite moved into the next one's old slot was shown again when that next one was looked
+ * at, the flicker this was for; review 2026-12-21) */
+static void icons_refresh_list(IconHit *L, int *n) {
+    extern u32 g_obj_hide[2][4];
+    int k2 = 0;
+    for (int k = 0; k < *n; k++) {
+        IconHit h = L[k];
+        const u8 *o = &g_oam[(h.engine ? 0x400 : 0) + h.obj * 8];
+        if (memcmp(o, h.attr, 6)) {
+            g_obj_hide[h.engine][h.obj >> 5] &= ~(1u << (h.obj & 31));
+            int j = 0;
+            for (; j < 128; j++) if (!memcmp(&g_oam[(h.engine ? 0x400 : 0) + j * 8], h.attr, 6)) break;
+            if (j == 128) continue;   /* (gone: found again next frame, if it is still there) */
+            h.obj = j;
+        }
+        L[k2++] = h;
+    }
+    *n = k2;
+}
+static void icons_hide_list(const IconHit *L, int n) {
+    extern u32 g_obj_hide[2][4];
+    for (int k = 0; k < n; k++) g_obj_hide[L[k].engine][L[k].obj >> 5] |= 1u << (L[k].obj & 31);
+}
+void assist_icons_refresh(void) {
+    if (!g_game_ph) { void assist_st_counters_refresh(void); assist_st_counters_refresh(); return; }   /* (ST: its tears / keys) */
+    if (!g_icon_nhits && !g_icon_nover) return;
+    icons_refresh_list(g_icon_hits, &g_icon_nhits);
+    icons_refresh_list(g_icon_over, &g_icon_nover);
+    icons_hide_list(g_icon_hits, g_icon_nhits);
+    icons_hide_list(g_icon_over, g_icon_nover);
+    if (!g_icon_nhits) g_icon_nover = 0;   /* (after hiding, as before) */
 }
 
 static void assist_apply_inner(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
@@ -3172,6 +3473,11 @@ static void assist_apply_inner(u16 *keys, u16 *ext, int *touch, int *tx, int *ty
     if (*touch) { g_ring = 0; g_prompt_on = 0; g_appr.on = 0; g_act.on = 0; }   /* the mouse / pointer: no focus ring, no prompts */
     static AssistInput prev;
     AssistInput in = g_assist;
+    {   /* the shout key's cry (shout_frame): on a press, at most every half second */
+        static int was; static u64 last;
+        if (in.blow && !was && g_frames - last >= 30 && !paused()) { g_shout_at = g_frames; last = g_frames; }
+        was = in.blow;
+    }
     if (in.action || in.walk_x || in.walk_y || in.slash || in.roll || in.spin || in.item) g_prompt_on = 1;
     int field = adventure();
     int talking = field && halted();
@@ -3213,6 +3519,21 @@ static void assist_apply_inner(u16 *keys, u16 *ext, int *touch, int *tx, int *ty
     }
     find_targets();
     shipyard_targets();
+    {   /* the shipyard board (Customize as one board, single.c): its own keys; the game's screen is the port's taps */
+        static u16 pkeys = 0xFFFF;
+        u16 dn = (u16)(pkeys & ~*keys); pkeys = *keys;
+        if (g_yard_board && !*touch && sb_where()) {
+            sb_step(&in, &prev, dn);
+            *keys |= 0x03FF; *ext |= 3;
+            g_nav = 0; g_focus = -1; g_nchoice = 0; g_tgt.verb = V_NONE; g_prompt_verb = NULL; g_hint = NULL;
+            if (g_pos >= g_nscript) script_clear();
+            if (g_pos < g_nscript) { Step st = g_script[g_pos++]; if (st.touch) { *touch = 1; *tx = st.x; *ty = st.y; } }
+            g_assist_mic = mic_value(&in);
+            prev = in;
+            g_prev_touch = *touch; g_prev_tx = *tx; g_prev_ty = *ty;
+            return;
+        }
+    }
     g_ship_view = field && game_ui_mode() == 31 && g_ntg <= 4;
     if (g_ship_view)   /* (the zoom's slider knob is no button) */
         for (int i = g_ntg - 1; i >= 0; i--)
@@ -3678,7 +3999,7 @@ static void assist_apply_inner(u16 *keys, u16 *ext, int *touch, int *tx, int *ty
         const u16 key_r = 1u << 8;
         if (!g_aim.on) {
             int it = equipped_item();
-            g_aim.on = 1; g_aim.frames = 0; g_aim.down = 0; g_aim.item = it; g_aim.flat = 0;
+            g_aim.on = 1; g_aim.frames = 0; g_aim.down = 0; g_aim.item = it; g_aim.flat = 0; g_aim.seen = 0;
             g_aim.path = it == 2 || it == 7;
             float px, pz; player_pos(&px, &pz);
             g_aim.y = q12(rd32(G_PLAYER_POS + 4));
@@ -3688,10 +4009,25 @@ static void assist_apply_inner(u16 *keys, u16 *ext, int *touch, int *tx, int *ty
             else { g_aim.x = px; g_aim.z = pz; }
         }
         g_aim.frames++;
+        /* the bow is drawn at once (playtest: "notched and ready to fire as soon as the player hits a button"): its reticle
+         * shows from the first frame and letting go always shoots at it (it starts on the target in front, so a quick press
+         * still hits that); the others keep the short press's use at once and the reticle after 12 frames */
+        int ready = g_aim.item == 5 ? 1 : 12;
         int cancel = *touch || !field || talking || in.roll;
         if (cancel || !in.item) {
             g_aim.on = 0;
-            if (!cancel && g_aim.frames < 12) use_item();   /* a short press: at once */
+            if (g_aim.item == 5) { g_pan_hold = cancel ? 0 : 40; g_pan_tx = g_pan_x; g_pan_tz = g_pan_z; }   /* (the camera stays,
+                                                                                  * not easing on, until the arrow is away) */
+            if (!cancel && g_aim.frames < ready) use_item();   /* a short press: at once */
+            else if (!cancel && g_aim.item == 5) {          /* the bow: drawn while held (the pen on the reticle), so
+                                                             * letting go is the shot: the pen comes up with R still held */
+                int more = 12 - g_aim.frames;               /* (the game shoots only a bow drawn ~10 frames: a quick press
+                                                             * holds it that long, then shoots) */
+                if (more > 0 && g_aim.seen)
+                    for (int i = 0; i < more; i++) add(fminf(fmaxf(g_aim.rx, 4), 251), fminf(fmaxf(g_aim.ry, 4), 187), 1, key_r);
+                for (int i = 0; i < 6; i++) add(0, 0, 0, key_r);   /* the pen up, R still held: the shot */
+                add(0, 0, 0, 0);
+            }
             else if (!cancel && !g_aim.path) {              /* the reticle: tap there, R still held */
                 float sx, sy;
                 if (project(g_aim.x, g_aim.y, g_aim.z, &sx, &sy)) {
@@ -3706,9 +4042,9 @@ static void assist_apply_inner(u16 *keys, u16 *ext, int *touch, int *tx, int *ty
             }
             if (cancel && !*touch) { add(0, 0, 0, 0); }
         } else {
-            *keys &= (u16)~key_r;
+            *keys &= (u16)~key_r;   /* (R held: the item ready; the bow's drawn with the pen down) */
             float wx = in.walk_x, wy = in.walk_y, m = sqrtf(wx * wx + wy * wy);
-            if (g_aim.frames >= 12 && g_aim.path && touch_2d) {   /* drawn on the map */
+            if (g_aim.frames >= ready && g_aim.path && touch_2d) {   /* drawn on the map */
                 if (!g_aim.flat) {
                     /* wait for the map to settle: the pen starts on the bombchu's icon (a
                      * 16x16 sprite, tile 145; it appears once the map has zoomed in on
@@ -3734,19 +4070,29 @@ static void assist_apply_inner(u16 *keys, u16 *ext, int *touch, int *tx, int *ty
                     *touch = 1; *tx = (int)lroundf(g_aim.sx); *ty = (int)lroundf(g_aim.sy);
                     g_aim.down = 1;
                 }
-            } else if (g_aim.frames >= 12) {
+            } else if (g_aim.frames >= ready) {
                 g_aim.flat = 0;
                 if (m > 0.2f) {
-                    float sp = (g_aim.item == 2 ? 0.13f : g_aim.path ? 0.10f : 0.12f) * fminf(m, 1.0f);   /* (the boomerang's head 30% quicker: playtest) */
+                    float sp = (g_aim.item == 2 ? 0.13f : g_aim.item == 5 ? 0.16f : g_aim.path ? 0.10f : 0.12f) * fminf(m, 1.0f);   /* (the boomerang's head 30% quicker: playtest) */
                     float nx = g_aim.x + wx / m * sp, nz = g_aim.z + wy / m * sp, sx, sy;
+                    float px, pz; player_pos(&px, &pz);
+                    float rx = nx - px, rz = nz - pz, rl = sqrtf(rx * rx + rz * rz);
+                    if (g_aim.item == 5 && rl > 14.0f) { nx = px + rx / rl * 14.0f; nz = pz + rz / rl * 14.0f; }   /* (the bow's reach) */
                     if (project(nx, g_aim.y, nz, &sx, &sy) && sx > 4 && sx < 251 && sy > 4 && sy < 187) { g_aim.x = nx; g_aim.z = nz; }
                 }
-                if (g_aim.path) {   /* the pen on the path's head */
-                    float sx, sy;
-                    if (project(g_aim.x, g_aim.y, g_aim.z, &sx, &sy)) {
-                        *touch = 1; *tx = (int)lroundf(fminf(fmaxf(sx, 4), 251)); *ty = (int)lroundf(fminf(fmaxf(sy, 4), 187));
-                        g_aim.down = 1;
-                    }
+                if (g_aim.item == 5) {   /* the camera follows the reticle: it eases toward 70% of the way there */
+                    float px, pz; player_pos(&px, &pz);
+                    g_pan_tx = (g_aim.x - px) * 0.7f; g_pan_tz = (g_aim.z - pz) * 0.7f;
+                }
+                float sx, sy;
+                g_aim.seen = project(g_aim.x, g_aim.y, g_aim.z, &sx, &sy);
+                if (g_aim.seen) { g_aim.rx = sx; g_aim.ry = sy; }
+                if (g_aim.seen && (g_aim.path || (g_aim.item == 5 && g_aim.frames >= 2))) {
+                    /* the pen on the path's head; the bow's on the reticle, with R held: the game draws the bow
+                     * and turns Link to the pen while it is down (playtest, 2026-12-21: "the arrow should be
+                     * notched" on the press, "Link should rotate in the direction the reticle is pointing") */
+                    *touch = 1; *tx = (int)lroundf(fminf(fmaxf(sx, 4), 251)); *ty = (int)lroundf(fminf(fmaxf(sy, 4), 187));
+                    g_aim.down = 1;
                 }
             }
             g_assist_mic = mic_value(&in);
@@ -4193,8 +4539,56 @@ static void no_dizzy_frame(void) {
     if (in_ram(roll) && (s16)rd16(roll + 0x12) > 0) wr16(roll + 0x12, 0);
     if (in_ram(item) && (s16)rd16(item + 0x22) > 12) wr16(item + 0x22, 12);
 }
+/* Text speed. The player's choice is g_text_speed_pick (the menu's); g_text_speed is what the step's wrap in hle_enh.c
+ * reads (core: it stays as it is, so save states carry). Fast / Faster run the message window's step (which writes a
+ * few letters a call and goes on over line breaks by itself) again in the same frame. At a page's end the extra calls
+ * went on into the next page and wrote its first letters on a fourth line under the full page (a stray mark there), lost
+ * when the page turned: "I'll" came out "ll" at Faster and "'ll" at Fast, "The number" "e number" (playtest, the Temple
+ * of Courage's tablets and statues). So the gate counts the page's lines (a page starts when the window starts typing,
+ * MsgProc +0x122; +0x12C is the next character, in main RAM or in the port's copy of a message with PC wording,
+ * mem9.c), and when the page's end (its third line break), a code or the text's end is within reach of a frame's extra
+ * letters, the window types at the game's own pace until the page is done. */
+extern int g_text_speed;
+int g_text_speed_pick;
+static int text_ch(u32 p) {   /* a character of the message text, or -1 */
+    if (in_ram(p)) return rd16(p);
+    if (p - PORTMEM_BASE < PORTMEM_SIZE - 1) return g_portmem[p - PORTMEM_BASE] | g_portmem[p - PORTMEM_BASE + 1] << 8;
+    return -1;
+}
+static void text_speed_frame(void) {
+    static int was, lines; static u32 lastp;
+    int sp = g_text_speed_pick;
+    u32 mp = msg_proc();
+    int typing = mp && rd8(mp + 0x122);
+    if (typing) {
+        u32 p = rd32(mp + 0x12C);
+        if (!was || p < lastp || p - lastp > 0x800) { lines = 0; lastp = p; }   /* a new page (or a jump: start over) */
+        for (u32 q = lastp; q < p; q += 2) if (text_ch(q) == 0x0A) lines++;
+        lastp = p;
+        if (sp) {   /* ~5 letters a call: what this frame's extra calls could reach */
+            int reach = 6 * (sp + 1) + 2, n = lines;
+            for (int i = 0; i < reach; i++) {
+                int c = text_ch(p + 2u * (u32)i);
+                if (c < 0) break;
+                if (c == 0x0A) { if (n >= 2) { sp = 0; break; } n++; continue; }
+                if (c < 0x20 || c == 0x1A) { sp = 0; break; }   /* a code (a page break, a pause, a colour) or the end */
+            }
+        }
+    }
+    was = typing;
+    g_text_speed = sp;
+}
+static void aim_pan_frame(void) {   /* (see hle_camera_update) */
+    aim_pan_undo();
+    if (!(g_aim.on && g_aim.item == 5)) { if (g_pan_hold > 0) g_pan_hold--; else g_pan_tx = g_pan_tz = 0; }
+    if (!adventure() || paused()) g_pan_tx = g_pan_tz = 0, g_pan_hold = 0;
+    if (g_pan_hold > 0) return;
+    g_pan_x += (g_pan_tx - g_pan_x) * 0.12f; g_pan_z += (g_pan_tz - g_pan_z) * 0.12f;
+}
 void assist_apply(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
     int user = *touch;   /* (the mouse or the pointer, before the port's own) */
+    text_speed_frame();
+    aim_pan_frame();
     no_dizzy_frame();
     g_walk_mark = 0; g_dm_on = 0;
     assist_apply_inner(keys, ext, touch, tx, ty);
@@ -4207,6 +4601,9 @@ void assist_st_state_loaded(void);
 void assist_state_loaded(void) {
     g_nscript = 0; g_pos = 0;
     g_focus = -1;
+    g_pan_x = g_pan_z = g_pan_tx = g_pan_tz = 0; g_pan_hold = 0; g_pan_cam = 0; g_pan_dx = g_pan_dz = 0;   /* (the bow's camera pan) */
+    memset(&g_sb, 0, sizeof g_sb);   /* (the shipyard board: found again, from its start) */
+    { void tf_state_loaded(void); tf_state_loaded(); }   /* (the text font's place cache: its frames are from later) */
     if (!g_game_ph) assist_st_state_loaded();
 }
 

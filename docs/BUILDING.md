@@ -25,13 +25,13 @@ plays in the released program, but building needs the clean dump.
    double-click it.
 
 To start over: `BUILD-WINDOWS.bat -Clean`. Another work folder: `BUILD-WINDOWS.bat -Work D:\STBuild`
-(no spaces in its path). With Ubuntu in WSL, `./player_build.sh "/mnt/c/.../game.nds"` works too.
+(no spaces in its path). With Ubuntu in WSL, `bash player_build.sh "/mnt/c/.../game.nds"` works too.
 
-## On Linux: ./BUILD-LINUX.sh
+## On Linux: bash BUILD-LINUX.sh
 
 ```
-./BUILD-LINUX.sh                      # finds your ROM nearby, or asks
-./BUILD-LINUX.sh "/path/to/Spirit Tracks (USA).nds"
+bash BUILD-LINUX.sh                   # finds your ROM nearby, or asks
+bash BUILD-LINUX.sh "/path/to/Spirit Tracks (USA).nds"
 ```
 
 It asks before installing missing packages (git, python3-yaml, gcc, make, ninja-build,

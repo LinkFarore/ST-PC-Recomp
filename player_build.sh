@@ -4,7 +4,7 @@
 # Nothing made from the game is downloaded: this script translates the game code from your
 # ROM file into C and compiles it here. Run it in Ubuntu on Windows (WSL) or on Linux:
 #
-#   ./player_build.sh "/mnt/c/Users/you/Games/Spirit Tracks (USA).nds" [--linux]
+#   bash player_build.sh "/mnt/c/Users/you/Games/Spirit Tracks (USA).nds" [--linux]
 #
 # Your dump: Spirit Tracks (USA), Rev 0 or Rev 1, as dumped from the cartridge. (An
 # anti-piracy-patched "_apfix" Rev 0 file plays in the released program, but building needs
@@ -18,7 +18,7 @@
 # gcc, make, mingw-w64 (Windows build), SDL2; downloads dsd (the ROM
 # extractor) and the zeldaret/st decomp's layout files.
 set -euo pipefail
-ROM=${1:?usage: ./player_build.sh <your Spirit Tracks (USA) .nds> [--linux]}
+ROM=${1:?usage: bash player_build.sh <your Spirit Tracks (USA) .nds> [--linux]}
 TARGET=${2:-}
 HERE=$(cd "$(dirname "$0")" && pwd)
 TP="$HERE/third_party"
@@ -78,7 +78,7 @@ rm -rf "$ROOT/extract/$VER"; mkdir -p "$ROOT/extract"
 say "5/5 translating and compiling (a few minutes)"
 SUFFIX=; [ $REV = 1 ] && SUFFIX=-rev1
 if [ "$TARGET" = --linux ]; then
-    "$HERE/build.sh" "$ROOT"
+    bash "$HERE/build.sh" "$ROOT"
     OUT="$HERE/dist/st-native-linux"; mkdir -p "$OUT"
     cp "$HERE/build/native$SUFFIX/st-native$SUFFIX" "$OUT/"
 else
@@ -86,7 +86,7 @@ else
     if [ ! -d "$TP/win/sdl/SDL2-$SDL_VER" ]; then
         mkdir -p "$TP/win/sdl" && ( cd "$TP/win/sdl" && curl -sSL -o sdl.tgz "https://github.com/libsdl-org/SDL/releases/download/release-$SDL_VER/SDL2-devel-$SDL_VER-mingw.tar.gz" && tar xzf sdl.tgz )
     fi
-    ST_ROM="$ROM" "$HERE/build_win.sh" "$ROOT" "$TP/win/sdl/SDL2-$SDL_VER/x86_64-w64-mingw32"
+    ST_ROM="$ROM" bash "$HERE/build_win.sh" "$ROOT" "$TP/win/sdl/SDL2-$SDL_VER/x86_64-w64-mingw32"
     OUT="$HERE/dist/st-native-win"; mkdir -p "$OUT"
     cp "$HERE/build/win$SUFFIX/st-native$SUFFIX.exe" "$HERE/build/win$SUFFIX/SDL2.dll" "$OUT/"
 fi

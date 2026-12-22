@@ -2,7 +2,7 @@
 # Build the PC port of Spirit Tracks from YOUR OWN game, on Linux, in one go.
 # Run it from a terminal (or double-click it and choose "Run in Terminal"):
 #
-#   ./BUILD-LINUX.sh ["/path/to/Spirit Tracks (USA).nds"]
+#   bash BUILD-LINUX.sh ["/path/to/Spirit Tracks (USA).nds"]
 #
 # Without a path it looks for your ROM (USA, Rev 0 or Rev 1) next to this folder and in a roms/
 # folder, then asks with a file picker (zenity / kdialog) or in the terminal. It asks before
@@ -32,4 +32,4 @@ if [ -z "$ROM" ]; then
     fi
 fi
 [ -n "$ROM" ] || { echo "No ROM chosen."; exit 1; }
-exec "$HERE/player_build.sh" "$ROM" --linux
+exec bash "$HERE/player_build.sh" "$ROM" --linux

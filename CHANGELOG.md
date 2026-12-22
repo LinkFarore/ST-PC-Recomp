@@ -1,5 +1,107 @@
 # Changelog
 
+## v0.9.7: train customization on one screen, smoother menus, a better train cannon and fixes
+
+Save states made by 0.9.6 still load.
+
+**Train boards: Alfonzo's Arrange Cars and Linebeck's Purchase Car on one screen.** On the DS these split the train,
+the speaker and the choices across both screens, a page at a time. Each is now one board built from the game's own
+pieces (read from your game file) and the cars' own 3D models:
+- **Arrange Cars (Alfonzo, Aboda):** your whole train on the Collection's parchment with the chosen kind of car glowing,
+  a card with the car's name and description, the four kinds in a row and every style of that kind on a tray (cars you
+  don't have yet as silhouettes). Choosing a style puts it on the train at once, as the game does; OK asks "Is this
+  good?", Back puts everything back.
+- **Purchase Car (Linebeck's Trading Post):** the chosen car turning in the window (a silhouette until you own it),
+  Linebeck's words, the price in the game's treasure panel with how many of each you have and need, Buy (only when you
+  have the treasures) and Quit, and the kinds as tabs over the list with its scroll bar. After buying, "Later / Yes"
+  asks whether to fit it now.
+- Keys: the stick or arrows choose, Action is OK / Buy, Roll is Back, and the item bar's and item's buttons (Q / E,
+  LB / RB) change the kind. Everything takes a click too.
+- The game still does the buying and swapping: the board works the game's own screens underneath, so your save is
+  changed exactly as on the DS.
+- On Alfonzo's tray the chosen car (the one turning) keeps its gold ring and takes a click, and turns at the same size
+  as the cars beside it.
+
+**Shops: a price not yet known shows "..."**. The board gets each ware's price from the game's own price calculation,
+which runs while the shopkeeper speaks; right after loading a save state at the counter (in a new session) the prices
+were blank until he next said something. They now show "..." until then (choosing a ware makes him speak).
+
+**Train boards: the green check marks the car on the train** (the grey swirl is gone), on Alfonzo's tray and on the
+card ("On your train"). Cars you own already show in colour.
+
+**Train boards: no glimpse of the DS screens.** Opening a board showed the game's own two screens for about 13 frames,
+and closing it for about 30, while the game changed screens. The board now stays up through those frames (its keys wait
+until the game has finished changing).
+
+**Choosing a station on the rail map:** the route is drawn from the little train icon, which was looked for at one place
+in sprite memory only; it is now also found by its picture. Each Action, look and Route press on the train and its rail
+map is noted in st-native.log (up to 150 a session), to track down presses that seem to do nothing.
+
+**Menus no longer lag with the text font on.** The Collection and its letters ran at 5-15 frames a second with Settings >
+Display > Text font on RocknRoll One: the font looked for each set of the game's letters in every picture on screen and,
+with 16 sets over 4 pictures and room to remember only 32 places, searched most pictures again every frame. It now
+remembers every place, and doesn't search again where nothing has changed. The pictures are the same as before, frame
+for frame.
+
+**Train boards: smoother.** Choosing another kind of car, a car in Linebeck's list, or opening a board froze the game for
+0.1-0.3 s: each car's picture was drawn while the game waited (8 of them for a new kind), the turning car's first picture
+too, and the text font searched the boards' own art for the game's letters. Car pictures are now drawn in the
+background ahead of time (every kind's, as soon as a board opens), the board waits for one without drawing itself again
+every frame, and the text font leaves the boards' art alone. A whole board is drawn 3-4 times faster (Linebeck's window
+light is worked out once). Also fixed: the strips in Linebeck's list read past the end of their picture, which could
+draw stray dots along their lower edges.
+
+**Starting from a launcher.** A game file handed over at start, `--game=PATH` or the variables RECOMP_GAME /
+RECOMP_BIOS7 / RECOMP_BIOS9 that RecompLauncher sets, is used before the usual places (settings.ini, the folders near
+the program). When RecompLauncher starts the game (RECOMPLAUNCHER=1), the game doesn't check for or install updates
+itself, and Settings says the launcher keeps it up to date. (The release files RecompLauncher reads come later.)
+
+**Tears of Light and keys under the hearts:** the map screen's own copies are hidden while the row is drawn. They are
+now checked again right before each picture is drawn, so when the game moves its sprites to other slots that frame the
+copy is still the one hidden, not whatever sprite took its slot.
+
+**Building on Linux from a download or clone:** GitHub keeps the build scripts without the "executable" mark, so
+`./BUILD-LINUX.sh` said "Permission denied" (and `bash player_build.sh` stopped at its own call of `build.sh`). The
+scripts now run each other through `bash`, and the instructions say `bash BUILD-LINUX.sh`.
+
+**The train no longer sticks in reverse.** While the right stick was held to look round (as when backing up), or
+even tilted a little, moving the lever did nothing: the lever's stroke carried on from the look's drag, which the
+game took as more looking. The pen now comes up first, for the lever, the track switch and the whistle, and the look
+picks up again after. **Left-handed**, the lever couldn't be moved out of reverse at all: there the game draws the
+reversed handle further in than a mirror of the right-handed one, so the port lost sight of it and ignored every push
+(D-pad and stick). The handle is now found anywhere in the gear box. Each lever push is also noted in st-native.log
+(`[train-lever]`, up to 200 a session).
+
+**The train's cannon hits more.** The ball flies to where the tap's line meets the ground, and the port tapped a
+creature 0.6 above its feet, so shots went over the boars. Creatures are now tapped just above their feet, as Phantom
+Hourglass's sea cannon does (the Target Range's signs, boards and balloons keep the old spot). On the same Forest
+Realm ride the train now ends with every heart; before, with three of eight. Near creatures are preferred over far
+ones near the middle of the view, and a press while a ball is still flying is kept and fired as soon as the cannon is
+ready (it was lost).
+
+**A lighter file screen.** Its wooden board is drawn once and kept, not rebuilt from dozens of scaled strips every
+frame: about 40% less drawing time there.
+
+**Pictures stuck for seconds with the text font and the xBR / HQ 2D filter (both games).** With Settings > Display >
+Text font on and the 2D filter's style xBR 4x or HQ4x, a picture with letters in it was only redrawn when its letters
+moved: on the file screen Adventure and Battle took seconds to appear after Start, the sword stopped mid-swing and
+Erase stayed half off the bottom. The enlarged picture is now redrawn whenever anything in it changes.
+
+**The file screen's frieze wraps round** as on the DS: it is two layers, and the second (the part that has come round)
+was left out, so one piece slid off into the ornament behind it.
+
+**Fixes from the release review.** A rare crash on Alfonzo's board when the window's size changed while a new train
+was being drawn (the old picture was freed while still on screen); a cannon press kept on the train could fire much
+later, after a station or the rail map; the tears and keys under the hearts (and Phantom Hourglass's item counts) could
+show for a frame when the game moved its sprites; the train board drew itself whole on every tap the port made for you;
+after loading an older save state, the text font could leave some messages in the DS's letters for minutes; a car
+picture that couldn't be drawn no longer keeps the board redrawing.
+
+**Sun shadows reach 60 units from the camera** (40 on the train): what is near casts and takes shadows, the sky and far
+scenery don't. The sky in this game is real geometry, and it took the long shadows of near things as dark wedges across
+it (seen in the opening and on the title screen); on the train the shadow map, fitted out to the horizon, was coarse.
+Towns and rooms lie well within the reach (Aboda's whole view is within 40).
+
 ## v0.9.6: the settings menu in the game's own look, languages, left-handed play and steadier shadows
 
 **Save states made by 0.9.5 won't load in this version** (a change in the 3D engine's core, for the shadows

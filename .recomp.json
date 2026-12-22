@@ -1,0 +1,28 @@
+{
+  "$schema": "https://recomp.fyi/schema/v1.json",
+  "game": "The Legend of Zelda: Spirit Tracks",
+  "system": "NDS",
+  "type": "recomp",
+  "original": [
+    {
+      "region": "USA",
+      "revision": "Rev 0",
+      "serial": "NTR-BKIE-USA",
+      "sha1": "1f0921b5e99db9d92d24710f1b004e4f3c997b73"
+    },
+    {
+      "region": "USA",
+      "revision": "Rev 1",
+      "serial": "NTR-BKIE-USA",
+      "sha1": "9953bce6ce32c35d084300c32b555b40aa013047"
+    }
+  ],
+  "project": "Spirit Tracks PC Recomp",
+  "status": "released",
+  "targets": ["Windows", "Linux"],
+  "approach": "Static recompilation of the ARM9 code to C on a new PC runtime, redesigned for one widescreen picture",
+  "maintainers": [{ "name": "LinkFarore", "link": "https://github.com/LinkFarore" }],
+  "links": [{ "label": "zeldaret/st decompilation", "url": "https://github.com/zeldaret/st" }],
+  "help": ["Testing on real Windows hardware"],
+  "notes": "Keyboard, mouse or controller; no stylus or second screen. The touch-screen parts (Phantom Zelda, the train, the Spirit Flute, drawing, shops) are on buttons."
+}
