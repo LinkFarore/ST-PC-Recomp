@@ -28,6 +28,7 @@
  * Every command gets exactly one reply line. A FATAL ends the process (the harness
  * sees end-of-file and reads stderr). */
 #include <stdarg.h>
+#include "region.h"
 #include "rt.h"
 char g_winshot[512];
 #include "single.h"
@@ -75,11 +76,11 @@ static void shot_wide(const char *path) {
 u8 g_warp_pending, g_warp_rec[20];
 static u32 g_warp_seen;
 static int g_warp_f8 = -1, g_warp_exit;
-#define WARP_REC 0x021b2e54u
+#define WARP_REC RGN(0x021b2e54u, 0x021b2e94u, 0x021b204cu, 0u)   /* (a heap record, found with PH_LOADLOG; Korea: not yet, the warp is off) */
 
 static void warp_check(void) {
     /* only the file-load record itself: a course number, entrance -2 ("where the file was saved") */
-    if (!g_warp_pending || rd32(WARP_REC) == g_warp_seen || rd32(WARP_REC) >= 71 || rd32(WARP_REC + 12) != 0xFFFFFFFEu) return;
+    if (!WARP_REC || !g_warp_pending || rd32(WARP_REC) == g_warp_seen || rd32(WARP_REC) >= 71 || rd32(WARP_REC + 12) != 0xFFFFFFFEu) return;
     /* course, map and entrance; the rest of the record stays as the game wrote it */
     for (int i = 0; i < 16; i++) if (i < 4 || (!g_warp_exit && (i < 8 || i >= 12))) wr8(WARP_REC + i, g_warp_rec[i]);
     if (g_warp_f8 >= 0 && !g_warp_exit) wr32(WARP_REC + 8, (u32)g_warp_f8);   /* optional 4th field */
@@ -171,6 +172,11 @@ void control_input(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
             static char ob[1024]; overlays_resident(ob, sizeof ob); reply("ok %s | %s", single_context(), ob);
         } else if (!strcmp(cmd, "winshot")) {   /* winshot PATH: the window as shown, at the next frame (PH_CONTROL_WINDOW=1) */
             extern char g_winshot[512]; snprintf(g_winshot, sizeof g_winshot, "%s", a1); reply("ok");
+        } else if (!strcmp(cmd, "screenfx")) {   /* screenfx LOOK,COLOURS,SMOOTH,STRENGTH: the screen filters (Settings > Display) */
+            extern int g_screen_fx, g_ds_colors, g_edge_aa, g_screen_fx_k;
+            int v[4] = {0, 0, 0, 0}; sscanf(a1, "%d,%d,%d,%d", &v[0], &v[1], &v[2], &v[3]);
+            g_screen_fx = v[0] & 3; g_ds_colors = v[1] != 0; g_edge_aa = v[2] != 0; if (v[3] > 0) g_screen_fx_k = v[3] < 25 ? 25 : v[3] > 100 ? 100 : v[3];
+            reply("ok %d %d %d %d", g_screen_fx, g_ds_colors, g_edge_aa, g_screen_fx_k);
         } else if (!strcmp(cmd, "canvas")) {   /* canvas W H: the single-screen picture's size */
             void single_init(int, int); single_init(atoi(a1), atoi(a2)); reply("ok");
         } else if (!strcmp(cmd, "micwave")) {   /* micwave MODE PERIOD AMP JITTER: the microphone's signal while blowing (0: the port's own) */
@@ -256,6 +262,7 @@ void control_input(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
             else if (!strcmp(a1, "blow")) g_ctl_assist.blow = (int)v;
             else if (!strcmp(a1, "menu")) g_ctl_assist.menu = (int)v;
             else if (!strcmp(a1, "partner")) g_ctl_assist.partner = (int)v;
+            else if (!strcmp(a1, "aim")) g_ctl_assist.aim = (int)v;   /* (at sea, with Cannon aim on Hold LB: the crosshair) */
             else if (!strcmp(a1, "tr_fast")) g_ctl_assist.tr_fast = (int)v;
             else if (!strcmp(a1, "tr_slow")) g_ctl_assist.tr_slow = (int)v;
             else if (!strcmp(a1, "tr_left")) g_ctl_assist.tr_left = (int)v;
@@ -273,6 +280,10 @@ void control_input(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
             extern int assist_project_dbg(float, float, float, float *, float *);
             float sx, sy, z = 0; { char c0[32], c1[64], c2[64]; sscanf(line, "%31s %63s %63s %f", c0, c1, c2, &z); }
             if (assist_project_dbg((float)atof(a1), (float)atof(a2), z, &sx, &sy)) reply("ok %.1f %.1f", sx, sy); else reply("err");
+        } else if (!strcmp(cmd, "sproj")) {   /* sproj X Y Z: a world point on the touch screen through the sailing camera */
+            extern int assist_sea_project_dbg(float, float, float, float *, float *);
+            float sx, sy, z = 0; { char c0[32], c1[64], c2[64]; sscanf(line, "%31s %63s %63s %f", c0, c1, c2, &z); }
+            if (assist_sea_project_dbg((float)atof(a1), (float)atof(a2), z, &sx, &sy)) reply("ok %.1f %.1f", sx, sy); else reply("err");
         } else if (!strcmp(cmd, "rangelead")) {   /* rangelead FRAMES: how far ahead of a moving ghost the range shoots */
             extern float g_range_lead; extern int g_range_hold; g_range_lead = (float)atof(a1); if (atoi(a2) > 0) g_range_hold = atoi(a2); reply("ok");
         } else if (!strcmp(cmd, "range")) {   /* the shooting range's sight: on x z lock vx vz */
@@ -325,8 +336,8 @@ void control_input(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
                 memcpy(g_warp_rec, &cc, 4); g_warp_rec[18] = (u8)mm; g_warp_rec[19] = (u8)ee;
                 g_warp_f8 = ff; g_warp_exit = 1;   /* 4th value: the word at +12 */
             } else g_warp_exit = 0;
-            g_warp_pending = 1; g_warp_seen = rd32(WARP_REC);
-            reply("ok");
+            if (!WARP_REC) reply("error: warping isn't known for this release yet");   /* (Korea) */
+            else { g_warp_pending = 1; g_warp_seen = rd32(WARP_REC); reply("ok"); }
         } else if (!strcmp(cmd, "sndvol")) {   /* sndvol MUSIC SFX: Spirit Tracks' Music / Sound effects sliders (0..100) */
             extern int g_snd_music, g_snd_sfx;
             if (a1[0]) g_snd_music = atoi(a1);
@@ -429,6 +440,9 @@ void control_input(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
             reply("ok %d %s", update_state(), update_status());
         } else if (!strcmp(cmd, "cannon")) {   /* cannon: the last cannon shot's target (FourCC, distance, touch x y) */
             extern char g_cannon_dbg[]; reply("ok %s", g_cannon_dbg[0] ? g_cannon_dbg : "none");
+        } else if (!strcmp(cmd, "xhair")) {   /* xhair: the manual cannon crosshair (DS touch x y), or none */
+            int assist_sea_aiming(float *x, float *y); float x, y;
+            if (assist_sea_aiming(&x, &y)) reply("ok %.1f %.1f", x, y); else reply("ok none");
         } else if (!strcmp(cmd, "remark")) {   /* remark: the frame a remark over the map (single.c top_remark) was last shown, or none */
             extern int g_remark_shown, g_remark_text; if (g_remark_shown) reply("ok %d %s", g_remark_shown, g_remark_text ? "text" : "picture"); else reply("ok none");
         } else if (!strcmp(cmd, "minisize")) {   /* minisize N: the corner map's size, 0 smallest .. 4 largest (2 normal), as the settings menu sets it */
@@ -453,6 +467,16 @@ void control_input(u16 *keys, u16 *ext, int *touch, int *tx, int *ty) {
         } else if (!strcmp(cmd, "ram")) {   /* main RAM (4 MiB) to a file */
             FILE *f = fopen(a1, "wb"); if (f) { fwrite(g_main, 1, MAIN_SIZE, f); fclose(f); }
             reply(f ? "ok" : "err cannot write");
+        } else if (!strcmp(cmd, "clip")) {   /* clip record NAME | stop | play NAME | status (clips.c; files need PH_STATEFILES=1) */
+            int clips_record(const char *), clips_stop(void), clips_play(const char *), clips_status(char *, int);
+            const char *clips_message(void); char st[256];
+            if (!strcmp(a1, "record")) { int ok = clips_record(a2); reply(ok ? "ok" : "err %s", clips_message()); }
+            else if (!strcmp(a1, "stop")) { clips_stop(); clips_status(st, sizeof st); reply("ok %s", st); }
+            else if (!strcmp(a1, "play")) { int ok = clips_play(a2); reply(ok ? "ok" : "err %s", clips_message()); }
+            else if (!strcmp(a1, "seek")) { void clips_seek(long); clips_seek(atol(a2)); reply("ok"); }   /* clip seek FRAME (then paused there) */
+            else if (!strcmp(a1, "pause")) { void clips_set_paused(int); clips_set_paused(atoi(a2)); reply("ok"); }
+            else if (!strcmp(a1, "export")) { int clips_export(const char *); int ok = clips_export(a2); reply(ok ? "ok" : "err %s", clips_message()); }
+            else { clips_status(st, sizeof st); reply("ok %s | %s", st, clips_message()); }
         } else if (!strcmp(cmd, "state")) {   /* state save|load SLOT (1-10): this run's save states */
             int state_save(int k, const char **err); int state_load(int k, const char **err);
             const char *err; int k = atoi(a2) - 1;

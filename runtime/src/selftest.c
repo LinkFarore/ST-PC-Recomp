@@ -455,7 +455,7 @@ int bug_report(char *msg, size_t n) {
     fprintf(f, "%s bug report, %s\n\n", GAME_PRODUCT, when);
     fprintf(f, "Version:   %s\n", ph_version());
     fprintf(f, "ROM:       %.4s revision %d, SHA-1 %s (the ROM itself is never included)\n", code, rev, sha);
-    fprintf(f, "Language:  %s\n", language_ds() == 2 ? "French" : language_ds() == 5 ? "Spanish" : "English");
+    { const char *language_folder(void); fprintf(f, "Language:  %s\n", language_folder()); }
     {   void cpu_name(char *out, size_t n); char cpu[64] = "?"; cpu_name(cpu, sizeof cpu);
         fprintf(f, "System:    %s, %s\n", os, cpu); }
     fprintf(f, "Graphics:  %s\n", gl3d_info());

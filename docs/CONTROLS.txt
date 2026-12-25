@@ -32,6 +32,16 @@ pauses. The pages:
             Spanish; Enter restarts the game in it), importing a save, report a
             bug (saves a report file, opens its folder and the bug form on
             GitHub), menu look (the game's own Options board, or plain), quit
+Clips (Settings > Game)
+--------------------------------------------------------------------------
+Record a clip (or Ctrl+F12) starts one; Enter there, or Ctrl+F12, stops it.
+Clip picks one, Play shows it, Export writes its pictures (PNG) and sound (WAV)
+to clips/NAME-export, Delete (Enter twice) removes it. A clip plays only in
+the build that made it. While one plays:
+  Start / Enter / Space   pause or play
+  R / . (paused)          a frame on        L / , (paused)   a frame back
+  [ ] or D-pad left/right a second back / on
+  Select / Backspace / Esc  stop
 Long pages scroll: the scroll bar at the right shows where you are. Click a
 setting's left arrow to step it back, anywhere else on it to step it on.
 Changes apply at once and are saved in settings.ini. Enhancements (faster text,
@@ -136,12 +146,21 @@ pen and hands the symbol to the door.
 
 The train
 ---------
-Stick up / down (arrow keys): move the gear lever a notch (forward speeds, stop,
-reverse). Left / right: slide the track switch at a junction. Hold roll (B /
-Left Shift): pull the whistle cord. Action: fire the cannon at the enemy nearest
-the middle of the view (a "Fire" marker shows which; look around to aim), or
-straight ahead when none is in reach. With the rabbit net, a rabbit by the track
-is marked "Catch" first: Action, and the train stops to catch it. In the field,
+On a controller: the left stick moves a crosshair over the view, and Action (A)
+fires the cannon where it points. Over an enemy the crosshair slows, turns
+orange and settles on it ("Fire" shows above it); let the stick rest and it
+follows the enemy, and the shot goes to the right spot to hit it. Over nothing it
+fires at that spot. With the rabbit net, a rabbit under the crosshair shows
+"Catch": Action, and the train stops to catch it. The D-pad works the train: up /
+down moves the gear lever a notch (forward speeds, stop, reverse), left / right
+slides the track switch at a junction. The aim speed setting (Settings >
+Gameplay) sets how fast the crosshair moves.
+On the keyboard: up / down (arrow keys) move the gear lever a notch, left / right
+slide the track switch, and Action fires the cannon at the enemy nearest the
+middle of the view (a "Fire" marker shows which; look around to aim), or straight
+ahead when none is in reach; a rabbit by the track is marked "Catch" first. The
+mouse clicks on the view to fire, as the stylus does.
+Both: hold roll (B / Left Shift) to pull the whistle cord. In the field,
 "Catch" follows the rabbit; Action throws the net (a little ahead of the way it is
 hopping), and Action again turns the page once it is caught. Item (RB / E):
 the Route (rail map). Right stick (I J K L): look around. Menu: the menu bar.
@@ -191,6 +210,7 @@ Mouse          the stylus: click what you see
 - and =        volume down / up     F9     mute
 F5 / F8        save / load state    F6 / F7  choose the state slot
                (states saved with F5 from build 22 on also load in later builds)
+Ctrl+F12       record a clip / stop recording (Settings > Game: play, export)
 F10            frame counter        F11    fullscreen     F12  screenshot
 Esc            settings
 

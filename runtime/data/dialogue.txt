@@ -1208,15 +1208,19 @@ Your pal, Alfonzo"
 This is the {c1}Gear Box{c0}!
 Push {c2}up {c0}and {c2}down {c0}to move
 the lever and set the speed.
+--pad
+This is the {c1}Gear Box{c0}!
+Press {c2}up {c0}and {c2}down {c0}on the
+{c2}D-pad{c0} to set the speed.
 
 @ st:train_extra 6 0 08aa9a16
 Press {c2}{K:action}{c0} to fire your
 cannon at the enemy in
 the middle of your view!
 --pad
-Press {c2}{A}{c0} to fire your
-cannon at the enemy in
-the middle of your view!
+Aim with the {c2}left stick{c0}
+and press {c2}{A}{c0} to fire
+your cannon!
 
 @ st:train_extra 6 2 678ee6d4
 To look around, hold
@@ -1235,11 +1239,19 @@ eye out.
 This is a rail switch.
 Push {c2}left {c0}or {c2}right {c0}to
 switch it.
+--pad
+This is a rail switch.
+Press {c2}left {c0}or {c2}right {c0}on
+the D-pad to switch it.
 
 @ st:train_extra 35 0 513b062f
 This is the {c3}rail switch{c0}.
 Push {c2}left {c0}or {c2}right {c0}to take
 the track that way.
+--pad
+This is the {c3}rail switch{c0}.
+Press {c2}left {c0}or {c2}right {c0}on the
+D-pad to take that track.
 
 @ st:train_extra 29 0 315aed19
 This is the {08ff00000300}whistle{c0}. Hold
@@ -1429,11 +1441,19 @@ rope a {08ff00000200}good pull{08ff00000000}!
 Push {c2}up{c0} to move the lever
 on the Gear Box to {080500000000} to
 go faster.
+--pad
+Press {c2}up{c0} on the D-pad to
+move the lever to {080500000000}
+to go faster.
 
 @ st:train_extra 28 0 e2355bf0
 This here is the {08ff00000300}gearbox{08ff00000000}.
 Push {c2}up{c0} and {c2}down{c0} to
 change speed.
+--pad
+This here is the {08ff00000300}gearbox{08ff00000000}.
+Press {c2}up{c0} and {c2}down{c0} on
+the D-pad to change speed.
 
 @ st:train_extra 28 1 2fe10ae1
 Push down to {080500000100} to go in
@@ -1813,15 +1833,19 @@ vises. »
 Pousse {c2}vers le haut{c0} ou
 {c2}vers le bas{c0} pour bouger
 le levier et régler la vitesse.
+--pad
+Appuie {c2}en haut{c0} ou {c2}en bas{c0}
+sur la {c2}croix{c0} pour régler
+la vitesse.
 
 @ st:train_extra 6 0 5705dc79
 Appuie sur {c2}{K:action}{c0} pour
 tirer au canon sur l'ennemi
 au centre de ta vue!
 --pad
-Appuie sur {c2}{A}{c0} pour
-tirer au canon sur l'ennemi
-au centre de ta vue!
+Vise avec le {c2}stick gauche{c0}
+et appuie sur {c2}{A}{c0} pour
+tirer au canon!
 
 @ st:train_extra 6 2 8adb7190
 Pour regarder autour, tiens
@@ -1841,11 +1865,19 @@ surveiller partout.
 Pousse {c2}à gauche{c0} ou
 {c2}à droite{c0} pour changer
 l'aiguillage.
+--pad
+Appuie {c2}à gauche{c0} ou
+{c2}à droite{c0} sur la croix pour
+changer l'aiguillage.
 
 @ st:train_extra 35 1 6038a3da
 Pousse {c2}à gauche{c0} ou
 {c2}à droite{c0} pour prendre
 la voie de ce côté!
+--pad
+Appuie {c2}à gauche{c0} ou
+{c2}à droite{c0} sur la croix pour
+prendre cette voie!
 
 @ st:train_extra 29 1 c4692235
 Maintiens {c2}{K:roll}{c0} pour la tirer
@@ -2034,10 +2066,18 @@ coup de sifflet!
 Pousse {c2}vers le haut{c0} pour
 mettre le levier en position
 {080500000000} et accélérer.
+--pad
+Appuie {c2}en haut{c0} sur la
+croix pour mettre le levier
+en {080500000000} et accélérer.
 
 @ st:train_extra 28 1 c0e6fa24
 Pousse {c2}vers le haut{c0} ou
 {c2}vers le bas{c0} pour changer
+de vitesse!
+--pad
+Appuie {c2}en haut{c0} ou {c2}en bas{c0}
+sur la croix pour changer
 de vitesse!
 
 @ st:train_extra 28 2 e490971e
@@ -2417,15 +2457,19 @@ tienes que hacer es {c2}tirar{c0}.
 Pulsa {c2}arriba{c0} o {c2}abajo{c0} para
 mover la palanca y elegir
 la velocidad.
+--pad
+Pulsa {c2}arriba{c0} o {c2}abajo{c0} en
+la {c2}cruceta{c0} para elegir
+la velocidad.
 
 @ st:train_extra 6 0 f703c415
 Pulsa {c2}{K:action}{c0} para disparar
 el cañón al enemigo del
 centro de tu vista.
 --pad
-Pulsa {c2}{A}{c0} para disparar
-el cañón al enemigo del
-centro de tu vista.
+Apunta con el {c2}stick
+izquierdo{c0} y pulsa {c2}{A}{c0}
+para disparar el cañón.
 
 @ st:train_extra 6 2 86615eea
 Para mirar, mantén {c2}{K:camera_left}{c0},
@@ -2447,6 +2491,13 @@ bifurcación{c0}.
 Pulsa {c2}izquierda{c0} o {c2}derecha{c0}
 según la ruta que desees
 tomar.
+--pad
+Esto es el {c1}control de
+bifurcación{c0}.
+
+Pulsa {c2}izquierda{c0} o {c2}derecha{c0}
+en la cruceta según la
+ruta que desees tomar.
 
 @ st:train_extra 35 0-1 0025374c
 Esto es el {c3}control de
@@ -2455,6 +2506,13 @@ bifurcación{c0}.
 Pulsa {c2}izquierda{c0} o {c2}derecha{c0}
 para tomar la vía hacia
 ese lado.
+--pad
+Esto es el {c3}control de
+bifurcación{c0}.
+
+Pulsa {c2}izquierda{c0} o {c2}derecha{c0}
+en la cruceta para tomar
+la vía hacia ese lado.
 
 @ st:train_extra 29 0 dab47f03
 Esta es la {c3}cuerda del
@@ -2640,11 +2698,19 @@ de la cuerda y que suene.
 Perfecto. Ahora, pulsa
 {c2}arriba{c0} para poner la
 palanca en {080500000000} y acelerar.
+--pad
+Perfecto. Ahora, pulsa
+{c2}arriba{c0} en la cruceta para
+poner {080500000000} y acelerar.
 
 @ st:train_extra 28 1 ed7740b9
 Pulsa {c2}arriba{c0} o {c2}abajo{c0}
 para controlar
 la velocidad.
+--pad
+Pulsa {c2}arriba{c0} o {c2}abajo{c0}
+en la cruceta para
+controlar la velocidad.
 
 @ st:train_extra 28 2 ad2aee13
 Si la bajas a la posición
