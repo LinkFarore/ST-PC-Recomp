@@ -225,7 +225,37 @@ static int flute_on_pipe(int *off, int *mid3) {
     *off = 128 - mid[sel];
     return sel;
 }
-int assist_st_flute(int *sel, int *blowing) { if (!fon) return 0; *sel = g_fl_sel; *blowing = g_fl_blow; return 1; }
+/* The flute's pipes on the touch screen: six sprites of one picture along an arc (palette 14; Carben's duet: tile 24, x
+ * -15..169 37 apart, y 40..107; they slide along it). After a duet the game keeps the flute's mode (UI 9) through the scene that follows, the pipes gone:
+ * the key row showed over that whole scene (nightly 13/14, Steem's and Carben's duets). The row shows only with the pipes. */
+static int flute_pipes_shown(void) {
+    static u64 at = ~0ull; static int was;
+    if (at == g_frames) return was;
+    at = g_frames;
+    was = 0;
+    for (int e = 0; e < 2 && !was; e++) {   /* (either engine: which one draws the touch screen changes with the scene) */
+    int n = 0, px[128], py[128], pt[128];
+    for (int i = 0; i < 128; i++) {
+        const u8 *o = &g_oam[(e ? 0x400 : 0) + i * 8];
+        if ((o[1] & 3) == 2 || (o[5] >> 4) != 14) continue;
+        int x = (o[2] | o[3] << 8) & 0x1FF, y = o[0];
+        if (x >= 256) x -= 512; if (y >= 192) y -= 256;
+        px[n] = x; py[n] = y; pt[n] = (o[4] | o[5] << 8) & 0x3FF; n++;
+    }
+    for (int i = 0; i < n && !was; i++) {   /* (the pipes lie along an arc: one picture, x 37 apart, each at its own height) */
+        int k = 0, x0 = 999, x1 = -999;
+        for (int j = 0; j < n; j++) {
+            if (pt[j] != pt[i]) continue;
+            int dup = 0; for (int m = 0; m < j; m++) if (pt[m] == pt[i] && py[m] == py[j]) dup = 1;
+            if (dup) continue;
+            k++; if (px[j] < x0) x0 = px[j]; if (px[j] > x1) x1 = px[j];
+        }
+        if (k >= 5 && x1 - x0 >= 100) was = 1;
+    }
+    }
+    return was;
+}
+int assist_st_flute(int *sel, int *blowing) { if (!fon || !flute_pipes_shown()) return 0; *sel = g_fl_sel; *blowing = g_fl_blow; return 1; }
 static int g_touch_e_force = -1;   /* (find_targets: the engine whose buttons are read, when the other shows a captured picture) */
 static int touch_engine(void) { return g_touch_e_force >= 0 ? g_touch_e_force : gpu_a_on_top() ? 1 : 0; }   /* the engine drawing the touch screen */
 /* A message box on the touch screen (the Lokomo duets' lessons; nightly 7): the game's message window in sprites, as its
@@ -2967,7 +2997,18 @@ static void assist_st_apply_live(u16 *keys, u16 *ext, int *touch, int *tx, int *
                 same = m3 == last_m3 ? same + 1 : 0; last_m3 = m3;
                 /* (the row eases to the pen and swings past it before it settles, moving every other frame: only a row that has
                  * stood for a while, under a pen that has stood longer, is measured) */
-                if (same >= 6 && pen_still >= 24) { int g = m3 - (int)lrintf(fx); if (abs(g) < 60) grab = g; }
+                if (same >= 6 && pen_still >= 24) { int g = m3 - (int)lrintf(fx); if (abs(g) < 200) grab = g; }
+                /* A pen too far from the row to bring the chosen pipe under the line (nightly 14, Rael's duet): each of the
+                 * Lokomo's turns puts the row back at rest while the pen stays down, and a pen left at the far right by a
+                 * last note on LB then held the row 89 px from it; the first pipes were out of the pen's reach (the pen can
+                 * only go to x 253), so a song starting on LB failed every turn. The pen is lifted and put down again
+                 * where the row stands (as when the flute comes up), which gives the row a reach to every pipe again. */
+                float need = (float)(K_FL_X0 - 37 * g_fl_sel - grab);
+                if ((need > 253 || need < 2) && same >= 2 && g_nscript == 0) {
+                    int nx = m3 + 14; if (nx < 2) nx = 2; if (nx > 253) nx = 253;
+                    script_clear(); push(0, 0, 0, 2); push(1, nx, 120, 2);
+                    fx = (float)nx; grab = m3 - nx; pen_still = 0; same = 0;
+                }
             }
             if (on >= 0) ok_seen = on == g_fl_sel && abs(fo) <= 8;
             { static int lg = -1; if (lg < 0) lg = getenv("PH_FLLOG") != NULL;

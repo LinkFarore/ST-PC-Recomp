@@ -1,5 +1,12 @@
 # Changelog
 
+## v0.9.9: every Lokomo duet by buttons and a tidier Spirit Flute
+
+Save states made by 0.9.8 still load.
+
+- The Sand Sanctuary's duet with Rael can be passed by buttons. His song starts on the LB pipe, and each of his turns puts the pipes back at rest while the port's pen stays down where the last note left it, so after a last note on LB the first pipes were out of the pen's reach and no note of Link's turn counted. The pen is now put down again where the pipes stand whenever a pipe is out of its reach. All five Lokomo duets (Gage, Steem, Carben, Embrose and Rael) were played through by buttons.
+- The Spirit Flute's button row no longer stays over the scene that follows a Lokomo duet: it shows only while the game shows the pipes.
+
 ## v0.9.8: a train crosshair, Malladus's last fight on one screen, Clips, screen filters and fixes
 
 Save states made by 0.9.7 still load.

@@ -41,8 +41,8 @@ pin.o: pin.c
 pin.c:
 	printf '' > \$@
 MK
-# the version is compiled into update.c only through a flag, which make does not track: always rebuild it
-rm -f "$HERE/build/$OUT/rt_update.o"
+# the version is compiled into update.c and clips.c only through a flag, which make does not track: always rebuild them
+rm -f "$HERE/build/$OUT/rt_update.o" "$HERE/build/$OUT/rt_clips.o"
 make -C "$HERE/build/$OUT" -j"$(nproc)" -s
 python3 "$HERE/tools/pin_layout.py" "$HERE/build/$OUT" "$EXE" map   # (pin.o last: the save states' memory stays put)
 cp "$SDL/bin/SDL2.dll" "$HERE/build/$OUT/"
