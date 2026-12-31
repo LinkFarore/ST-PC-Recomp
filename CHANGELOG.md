@@ -1,5 +1,14 @@
 # Changelog
 
+## v0.9.10: Byrne by buttons, Clips that bring you back, and fixes
+
+Save states made by 0.9.9 still load.
+
+- Byrne's fight at the top of the Tower of Spirits can be played by buttons. When his gauntlet misses and sticks in the floor, press the Zelda key and then the action button on "Grab": Zelda goes and pulls it, as a line drawn to it does on the DS, and Byrne comes down for Link's sword. While the gauntlet and Zelda are both on screen the view stays on Link, so the gauntlet doesn't slide out of sight. Before, the port offered nothing for the gauntlet, the Zelda key was often ignored in this arena, and its prompts were placed for the wrong half of the picture: the arena is drawn across both DS screens, and the port lost Zelda's icons on every other frame and sometimes read the upper screen's camera. When the gauntlet holds Link, one press of the Zelda key now hands her the stick so she can free him.
+- Clips: when a clip ends or is stopped, you are back where you were before you played it, with your save as it was. Before, the game went on from the clip's last moment. Picking another clip while one plays keeps the same return point. During an export only Select is taken. Importing a save during a replay checks the file first, so a file that isn't a save leaves the replay as it was. Paused, a frame back is , or LB (the controls text said L).
+- On the rail map, the selection starts on GO! once a route is drawn. On some routes (one to the Snow Sanctuary, for example) the GO! button touches Link's train icon just below it, the port took the two for one bigger shape, and the selection started on CANCEL, so the action button dropped the route instead of setting off.
+- The self-test (Run self-test.bat) takes a save downloaded for a cheat device, such as an Action Replay .duc renamed to SpiritTracks.sav. The game itself plays such a file, but the self-test copied only its first megabyte, cut off the end of the save, and reported "Loads file 1 of your save: FAIL".
+
 ## v0.9.9: every Lokomo duet by buttons and a tidier Spirit Flute
 
 Save states made by 0.9.8 still load.

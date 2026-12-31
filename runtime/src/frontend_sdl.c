@@ -152,8 +152,11 @@ static int g_headless;
  * next frame, which then exits; the save file is written at exit as always */
 static int g_quitting;
 static void quit_game(void) {
-    void state_request(int op, int k); int clips_recording(void), clips_replaying(void), clips_stop(void);
-    if (clips_recording() || clips_replaying()) clips_stop();   /* (a clip being recorded is kept; a replay gives the player's save back) */
+    void state_request(int op, int k); int clips_recording(void), clips_busy_replay(void), clips_stop(void); void clips_abandon(void);
+    if (clips_recording()) clips_stop();   /* (a clip being recorded is kept) */
+    /* during a replay the game in memory is the clip's: the player's save is put back and the program ends here (the
+     * moment kept as "continue where you quit" stays the one from before) */
+    if (clips_busy_replay()) { clips_abandon(); exit(0); }
     if (g_quitting++) exit(0);   /* asked twice: just go */
     state_request(3, 0);
 }
@@ -670,7 +673,7 @@ void frontend_state_loaded(int slot) {
      * speed, 3D resolution ...): a loaded state brought back the old values */
     if (!g_headless) settings_apply();
     char msg[64]; snprintf(msg, sizeof msg, "State %d loaded", slot + 1);
-    single_toast(msg);
+    if (slot != 11) single_toast(msg);   /* (11: a clip's start, or the player's moment after a replay; clips.c says what happened) */
     if (g_audio) SDL_ClearQueuedAudio(g_audio);
     g_next_tick = SDL_GetPerformanceCounter();
 }
@@ -888,6 +891,7 @@ static void clip_replay_keys(u16 keys) {
     static u16 was = 0x3FF;
     u16 down = (u16)(was & ~keys); was = keys;   /* (DS keys: 0 = held) */
     if (clips_step_done()) clips_set_paused(1);
+    { int clips_export_on(void); if (clips_export_on()) { if (down & 0x4) clips_stop(); return; } }   /* (an export runs through: only Select stops it) */
     if (down & 0x8) clips_set_paused(!clips_paused());   /* Start */
     else if (down & 0x4) { clips_stop(); return; }       /* Select */
     if (clips_paused()) clip_pause_loop();

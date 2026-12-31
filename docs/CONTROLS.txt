@@ -37,11 +37,12 @@ Clips (Settings > Game)
 Record a clip (or Ctrl+F12) starts one; Enter there, or Ctrl+F12, stops it.
 Clip picks one, Play shows it, Export writes its pictures (PNG) and sound (WAV)
 to clips/NAME-export, Delete (Enter twice) removes it. A clip plays only in
-the build that made it. While one plays:
+the build that made it; when it ends you are back where you were. While one
+plays:
   Start / Enter / Space   pause or play
-  R / . (paused)          a frame on        L / , (paused)   a frame back
+  . / R / RB (paused)     a frame on        , / LB (paused)  a frame back
   [ ] or D-pad left/right a second back / on
-  Select / Backspace / Esc  stop
+  Select                  stop (paused: Backspace / Esc too)
 Long pages scroll: the scroll bar at the right shows where you are. Click a
 setting's left arrow to step it back, anywhere else on it to step it on.
 Changes apply at once and are saved in settings.ini. Enhancements (faster text,
